@@ -91,7 +91,8 @@ export default function WizardOrcamento() {
       <div className={`wizard-step ${step === 3 ? "active" : ""}`}>
         <h3>A sua estimativa</h3>
         <p className="muted" style={{ marginTop: -8, marginBottom: 16 }}>
-          Valor indicativo — o preço final é confirmado com o profissional atribuído.
+          Valor indicativo — o preço final é confirmado com o profissional atribuído.{" "}
+          <a href="#video-calculadora" style={{ color: "var(--orange-dark)", fontWeight: 600 }}>Como é calculado? Ver vídeo</a>
         </p>
         <div className="checkbox-row" style={{ marginBottom: 18 }}>
           <input type="checkbox" id="comMateriais" checked={comMateriais} onChange={(e) => setComMateriais(e.target.checked)} />

@@ -1,4 +1,5 @@
 import WizardOrcamento from "@/components/WizardOrcamento";
+import VideoExplicativo from "@/components/VideoExplicativo";
 
 export const metadata = { title: "Pedir Orçamento — Pintura360" };
 
@@ -21,6 +22,17 @@ export default async function PedidoOrcamento({
           </div>
         )}
         <WizardOrcamento />
+        <div className="center" style={{ maxWidth: 640, margin: "56px auto 24px" }}>
+          <span className="eyebrow">Preços transparentes</span>
+          <h2 style={{ fontSize: "1.6rem" }}>Como calculamos a sua estimativa</h2>
+          <p className="muted">Metros quadrados, planos, material incluído e preço fixo para trabalhos pequenos — explicado em 2 minutos.</p>
+        </div>
+        <VideoExplicativo
+          id="video-calculadora"
+          nome="pintura360-video2"
+          titulo="A calculadora e os metros quadrados"
+          duracao="2:03"
+        />
       </div>
     </section>
   );
