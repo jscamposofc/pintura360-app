@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createPublicClient } from "@/lib/supabase/public";
 import ProcessAnimation from "@/components/ProcessAnimation";
 import VideoExplicativo from "@/components/VideoExplicativo";
+import CalculadoraRapida from "@/components/CalculadoraRapida";
 
 export default async function Home() {
   const supabase = createPublicClient();
@@ -54,6 +55,26 @@ export default async function Home() {
           </div>
           <div className="center" style={{ marginTop: 28 }}>
             <Link href="/como-funciona" className="btn btn-outline-navy">Ver como funciona em detalhe</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="orcamento" style={{ scrollMarginTop: 80 }}>
+        <div className="container">
+          <div style={{ maxWidth: 640, marginBottom: 36 }}>
+            <span className="eyebrow">Orçamento Personalizado</span>
+            <h2>Monte o seu projeto e veja a estimativa.</h2>
+            <p className="muted">Escolha o tipo de serviço e a área a pintar — calculamos tudo automaticamente.</p>
+          </div>
+          <CalculadoraRapida />
+          <div style={{ marginTop: 48 }}>
+            <VideoExplicativo
+              id="video-calculadora"
+              nome="pintura360-video2"
+              titulo="Como funciona a calculadora e os metros quadrados"
+              duracao="2:03"
+              descricao="O que conta como área a pintar, os 3 planos, o material incluído e o preço fixo para trabalhos pequenos."
+            />
           </div>
         </div>
       </section>

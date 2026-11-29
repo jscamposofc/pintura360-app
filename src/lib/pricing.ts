@@ -31,6 +31,7 @@ export const PLAN_DESCRIPTIONS: Record<Plano, string> = {
 
 export function categoriaParaServico(servico: string): Categoria {
   if (servico === "Exteriores" || servico === "Fachadas") return "exterior";
+  if (servico === "Comercial") return "comercial";
   return "interior";
 }
 
@@ -39,7 +40,10 @@ export function getBillableArea(area: number): number {
 }
 
 export function calcPrice(servico: string, area: number, plano: Plano, comMateriais: boolean): number {
-  const categoria = categoriaParaServico(servico);
+  return calcPriceCategoria(categoriaParaServico(servico), area, plano, comMateriais);
+}
+
+export function calcPriceCategoria(categoria: Categoria, area: number, plano: Plano, comMateriais: boolean): number {
   const billable = getBillableArea(area);
   const base = billable <= FLAT_TIER_MAX_AREA ? FLAT_TIER_PRICES[plano] : PRICING[categoria][plano] * billable;
   const total = comMateriais ? base * (1 + MATERIALS_MARKUP) : base;

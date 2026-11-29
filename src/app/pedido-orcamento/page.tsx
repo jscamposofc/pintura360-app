@@ -6,7 +6,7 @@ export const metadata = { title: "Pedir Orçamento — Pintura360" };
 export default async function PedidoOrcamento({
   searchParams,
 }: {
-  searchParams: Promise<{ erro?: string }>;
+  searchParams: Promise<{ erro?: string; servico?: string; area?: string; plano?: string; material?: string }>;
 }) {
   const sp = await searchParams;
   return (
@@ -21,7 +21,7 @@ export default async function PedidoOrcamento({
             Não foi possível submeter o pedido. Verifique os dados e tente novamente.
           </div>
         )}
-        <WizardOrcamento />
+        <WizardOrcamento inicial={{ servico: sp.servico, area: sp.area, plano: sp.plano, material: sp.material }} />
         <div className="center" style={{ maxWidth: 640, margin: "56px auto 24px" }}>
           <span className="eyebrow">Preços transparentes</span>
           <h2 style={{ fontSize: "1.6rem" }}>Como calculamos a sua estimativa</h2>

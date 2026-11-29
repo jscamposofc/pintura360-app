@@ -4,17 +4,22 @@ import { useState } from "react";
 import { criarPedido } from "@/lib/actions/pedidos";
 import { calcPrice, PLAN_LABELS, PLAN_DESCRIPTIONS, type Plano } from "@/lib/pricing";
 
-const SERVICOS = ["Interiores", "Exteriores", "Fachadas", "Estuque/Pladur", "Outro"];
+const SERVICOS = ["Interiores", "Exteriores", "Fachadas", "Comercial", "Estuque/Pladur", "Outro"];
 const PLANOS: Plano[] = ["essencial", "recomendado", "premium"];
 
-export default function WizardOrcamento() {
-  const [step, setStep] = useState(1);
-  const [servico, setServico] = useState("");
-  const [area, setArea] = useState("");
+export type WizardInicial = { servico?: string; area?: string; plano?: string; material?: string };
+
+export default function WizardOrcamento({ inicial = {} }: { inicial?: WizardInicial }) {
+  // Valores vindos da calculadora rápida (homepage), para o cliente não repetir a informação.
+  const servicoInicial = inicial.servico && SERVICOS.includes(inicial.servico) ? inicial.servico : "";
+  const planoInicial = (PLANOS as string[]).includes(inicial.plano ?? "") ? (inicial.plano as Plano) : "recomendado";
+  const [step, setStep] = useState(servicoInicial ? 2 : 1);
+  const [servico, setServico] = useState(servicoInicial);
+  const [area, setArea] = useState(inicial.area && Number(inicial.area) > 0 ? String(Number(inicial.area)) : "");
   const [divisoes, setDivisoes] = useState("");
   const [estadoSuperficie, setEstadoSuperficie] = useState("Boas");
-  const [comMateriais, setComMateriais] = useState(true);
-  const [plano, setPlano] = useState<Plano>("recomendado");
+  const [comMateriais, setComMateriais] = useState(inicial.material !== "0");
+  const [plano, setPlano] = useState<Plano>(planoInicial);
   const [distrito, setDistrito] = useState("");
   const [concelho, setConcelho] = useState("");
   const [prazo, setPrazo] = useState("Esta semana");
