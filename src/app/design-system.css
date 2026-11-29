@@ -311,3 +311,47 @@ table.admin-table th{background:var(--paper);font-size:.76rem;text-transform:upp
 .concelho-chip.on::before{content:"✓";color:var(--orange-dark);font-weight:800}
 .concelho-chip:has(input:focus-visible){box-shadow:0 0 0 3px rgba(245,130,31,.3)}
 .concelho-obrigatorio{position:absolute;left:0;bottom:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
+
+/* Faixa de confiança */
+.trust-band{background:var(--navy);color:#C9D2E6;padding:34px 0}
+.trust-grid{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:28px;align-items:center}
+.trust-item{display:flex;gap:14px;align-items:flex-start}
+.trust-item strong{color:#fff;display:block;margin-bottom:4px}
+.trust-item p{margin:0;font-size:.86rem}
+.trust-ic{font-size:1.4rem;line-height:1}
+@media (max-width:980px){.trust-grid{grid-template-columns:1fr}.trust-cta{justify-self:start}}
+
+/* Método (6 passos) */
+.metodo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media (max-width:900px){.metodo-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.metodo-grid{grid-template-columns:1fr}}
+.metodo-card{border:1px solid var(--line);border-radius:var(--radius);padding:26px;background:var(--paper)}
+.metodo-num{display:block;font-size:2.2rem;font-weight:900;color:var(--orange);line-height:1;margin-bottom:12px}
+.metodo-card p{margin:0}
+
+/* Porque escolher */
+.why-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+@media (max-width:900px){.why-grid{grid-template-columns:1fr}}
+.why-list{list-style:none;padding:0;margin:20px 0 24px;display:grid;gap:12px}
+.why-list li{display:flex;gap:12px;align-items:center;font-weight:600;color:var(--navy)}
+.why-list span{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#FFF1E2;color:var(--orange-dark);font-weight:800;flex:none}
+.why-quote{margin:0;border-left:4px solid var(--orange);padding:12px 18px;background:var(--paper);border-radius:0 var(--radius-sm) var(--radius-sm) 0;color:var(--muted);font-style:italic;font-size:.92rem}
+.why-photo img{width:100%;height:440px;object-fit:cover;border-radius:var(--radius);box-shadow:var(--shadow)}
+@media (max-width:900px){.why-photo img{height:280px}}
+
+/* Projetos */
+.portfolio-note{max-width:640px;margin:24px auto 0;text-align:center}
+.portfolio-note p{margin:6px 0 0;font-size:.9rem}
+
+/* CTA final */
+.cta-points{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;margin:0 0 22px;color:#fff;font-weight:600;font-size:.95rem}
+.cta-pro{margin:22px 0 0;font-size:.9rem;color:#B9C3DA}
+.cta-pro a{color:var(--orange-light);font-weight:700}
+
+/* Rodapé: 5 colunas + links legais */
+.footer-grid{grid-template-columns:1.4fr 1fr 1fr 1fr 1fr}
+@media (max-width:980px){.footer-grid{grid-template-columns:1fr 1fr 1fr}}
+@media (max-width:600px){.footer-grid{grid-template-columns:1fr 1fr}}
+.footer-legal{display:flex;flex-wrap:wrap;gap:6px 18px}
+.footer-legal a:hover{color:#fff}
+.footer-admin{opacity:.75}

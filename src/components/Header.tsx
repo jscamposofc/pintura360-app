@@ -14,7 +14,10 @@ export default function Header() {
         </Link>
         <nav>
           <ul className={`nav-links ${open ? "open" : ""}`}>
+            <li><Link href="/" onClick={() => setOpen(false)}>Início</Link></li>
             <li><Link href="/como-funciona" onClick={() => setOpen(false)}>Como funciona</Link></li>
+            <li><Link href="/#orcamento" onClick={() => setOpen(false)}>Calculadora</Link></li>
+            <li><Link href="/#projetos" onClick={() => setOpen(false)}>Projetos</Link></li>
             <li><Link href="/trabalhe-connosco" onClick={() => setOpen(false)}>Para Profissionais</Link></li>
             <li><Link href="/#contactos" onClick={() => setOpen(false)}>Contactos</Link></li>
           </ul>
