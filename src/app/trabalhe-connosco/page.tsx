@@ -1,5 +1,6 @@
 import { inscreverProfissional } from "@/lib/actions/profissionais";
 import VideoExplicativo from "@/components/VideoExplicativo";
+import SeletorZona from "@/components/SeletorZona";
 
 export const metadata = { title: "Torne-se Parceiro — Pintura360" };
 
@@ -70,16 +71,7 @@ export default async function TrabalheConnosco({
 
             <fieldset style={{ marginTop: 22 }}>
               <legend>Zona de atuação e especialidades</legend>
-              <div className="grid grid-2">
-                <div className="field">
-                  <label>Distrito principal *</label>
-                  <select name="distrito" required defaultValue="">
-                    <option value="">Selecione…</option>
-                    <option>Lisboa</option><option>Setúbal</option><option>Porto</option><option>Outro</option>
-                  </select>
-                </div>
-                <div className="field"><label>Concelhos onde atua *</label><input type="text" name="concelhos" placeholder="Ex: Cascais, Oeiras, Sintra" required /></div>
-              </div>
+              <SeletorZona />
               <div className="field">
                 <label>Serviços prestados *</label>
                 <div className="checkbox-row" style={{ flexWrap: "wrap", gap: 16 }}>

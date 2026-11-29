@@ -300,3 +300,14 @@ table.admin-table th{background:var(--paper);font-size:.76rem;text-transform:upp
 .tier-price small{font-size:.9rem;color:var(--muted);font-weight:600}
 .tier-desc{display:block;font-size:.84rem;color:var(--muted)}
 .calc-note{text-align:center;font-size:.8rem;color:var(--muted-dim);margin:12px 0 0}
+
+/* Seletor de concelhos (inscrição de profissionais) */
+.concelho-acoes{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.concelho-todos{background:none;border:none;padding:0;font:inherit;font-size:.85rem;font-weight:700;color:var(--orange-dark);cursor:pointer}
+.concelho-grid{display:flex;flex-wrap:wrap;gap:8px}
+.concelho-chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;font-size:.88rem;font-weight:600;color:var(--ink);background:#fff;cursor:pointer;user-select:none}
+.concelho-chip input{position:absolute;opacity:0;pointer-events:none}
+.concelho-chip.on{background:#FFF1E2;border-color:var(--orange);color:var(--navy)}
+.concelho-chip.on::before{content:"✓";color:var(--orange-dark);font-weight:800}
+.concelho-chip:has(input:focus-visible){box-shadow:0 0 0 3px rgba(245,130,31,.3)}
+.concelho-obrigatorio{position:absolute;left:0;bottom:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
