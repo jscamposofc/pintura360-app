@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><title>Pintura360 — o que é</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0B1F3D}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Inter,sans-serif;color:#fff;
+  background:radial-gradient(900px 700px at 15% 12%,rgba(245,130,31,.28),transparent 70%),radial-gradient(800px 800px at 95% 85%,rgba(245,130,31,.18),transparent 70%),linear-gradient(170deg,#0F2747 0%,#0B1F3D 55%,#081730 100%)}
+.abs{position:absolute}
+.or{color:#F5821F}
+.hook{left:60px;right:60px;top:430px;text-align:center;font-weight:900;font-size:118px;line-height:1.02;letter-spacing:-.035em}
+.hook span{display:inline-block}
+.hook2{left:60px;right:60px;top:760px;text-align:center;font-weight:900;font-size:84px;line-height:1.08;letter-spacing:-.03em;color:#F5821F}
+.qm{font-weight:900;color:rgba(245,130,31,.35);font-size:200px}
+.phone{left:280px;top:330px;width:520px;height:1060px;border-radius:72px;background:#05101F;padding:15px;box-shadow:0 60px 120px -30px rgba(0,0,0,.7),0 0 0 3px #23395C inset}
+.screen{position:relative;width:100%;height:100%;border-radius:58px;overflow:hidden;background:#fff}
+.notch{position:absolute;left:50%;top:12px;width:140px;height:32px;border-radius:20px;background:#05101F;transform:translateX(-50%);z-index:4}
+.scr{position:absolute;left:0;top:44px;width:490px}
+.screen{padding-top:0}
+.calcwrap{position:absolute;left:0;right:0;top:0;bottom:0;background:#F7F8FA;padding-top:40px}
+.calcwrap img{position:absolute;left:0;top:40px;width:490px}
+.pill{display:inline-flex;align-items:center;gap:14px;background:#fff;color:#0B1F3D;font-weight:800;font-size:40px;padding:18px 30px;border-radius:999px;box-shadow:0 20px 40px -18px rgba(0,0,0,.55);white-space:nowrap}
+.pill.or{background:#F5821F;color:#fff}
+.center{left:0;width:1080px;text-align:center}
+.card{background:#fff;color:#0B1F3D;border-radius:36px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
+.ring{display:flex;align-items:center;justify-content:center;border-radius:50%}
+#cap{position:absolute;left:70px;right:70px;top:1480px;text-align:center;font-weight:900;font-size:64px;line-height:1.12;letter-spacing:-.02em;text-shadow:0 6px 24px rgba(0,0,0,.45)}
+#cap .w{opacity:.55}#cap .w.on{opacity:1}#cap .w.now{color:#F5821F;opacity:1}
+.big{font-weight:900;letter-spacing:-.03em;white-space:nowrap}
+</style></head>
+<body><div id="stage"></div>
+<script src="words.js"></script><script src="pos.js"></script>
+<script>
+const P = 0.3, TOTAL = 34.6;
+const stage = document.getElementById('stage');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const k = (t, a, b) => clamp((t - a) / (b - a));
+const oc = (p) => 1 - Math.pow(1 - p, 3);
+const ob = (p) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+const io = (p) => (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const el = (cls, html = '', parent = stage, style = {}) => { const n = document.createElement('div'); n.className = cls; n.innerHTML = html; Object.assign(n.style, style); parent.append(n); return n; };
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9-]/g, '');
+const W = (word, nth = 0) => { const hits = WORDS.filter((w) => norm(w[0]) === norm(word)); return hits[nth][1] + P; };
+const pop = (n, t, at, o = {}) => { const p0 = k(t, at, at + (o.dur || .45)); const p = (o.back === false ? oc : ob)(p0); n.style.opacity = clamp(p0 * 1.8); n.style.transform = `translate(${(o.x || 0) * (1 - p)}px,${(o.y ?? 50) * (1 - p)}px) scale(${o.s != null ? o.s + (1 - o.s) * p : 1})`; return p0; };
+const fade = (n, t, at, d = .3) => { const p = k(t, at, at + d); if (p > 0) n.style.opacity = Math.min(+n.style.opacity, 1 - p); return p; };
+const show = (n, on) => (n.style.display = on ? 'block' : 'none');
+const SVGI = (d, size, color, sw = 2) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const IC = { user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z M4.5 21c.8-4 3.8-6 7.5-6s6.7 2 7.5 6', pin: 'M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z M12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z', lock: 'M6 11h12v10H6z M8.5 11V7.5a3.5 3.5 0 0 1 7 0V11', unlock: 'M6 11h12v10H6z M8.5 11V7.5a3.5 3.5 0 0 1 6.8-1.2', check: 'M5 12.5l4.5 4.5L19 7.5', star: 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z', shield: 'M12 3 5 6v5c0 4.5 3 7.7 7 9 4-1.3 7-4.5 7-9V6l-7-3Z M9 12l2 2 4-4' };
+
+// ---------- 1. GANCHO ----------
+const qms = [[90, 260, -14], [860, 330, 12], [120, 1120, 8], [880, 1060, -10]].map(([x, y, r]) => el('abs qm', '?', stage, { left: x + 'px', top: y + 'px', transform: `rotate(${r}deg)` }));
+const hook = el('abs hook', '<span>Precisa</span> <span>de</span> <span>pintar</span><br><span>a</span> <span>casa?</span>');
+const hw = [...hook.querySelectorAll('span')];
+const hook2 = el('abs hook2', 'E não sabe em quem confiar?');
+
+// ---------- 2–4. TELEMÓVEL COM O SITE REAL ----------
+const logoTop = el('abs center', '<img src="../../assets/logo.png" style="width:560px;filter:brightness(0) invert(1)">', stage, { top: '150px' });
+const phone = el('abs phone');
+const screen = el('screen', '', phone);
+el('notch', '', screen);
+const sHome = Object.assign(document.createElement('img'), { src: 'scr/home.png', className: 'scr' }); screen.append(sHome);
+const calc = el('calcwrap', '', screen);
+const CF = ['020', '028', '036', '044', '052', '060', '068', '076', '080'].map((v) => { const i = document.createElement('img'); i.src = `cap/a${v}.png`; calc.append(i); return i; });
+const sP2 = Object.assign(document.createElement('img'), { src: 'scr/pedido-passo2.png', className: 'scr' }); screen.append(sP2);
+const sP3 = Object.assign(document.createElement('img'), { src: 'scr/pedido-passo3.png', className: 'scr' }); screen.append(sP3);
+const pills = {
+  verif: el('abs center', '<div class="pill">✅ Pintores verificados</div>', stage, { top: '1170px' }),
+  lisboa: el('abs center', '<div class="pill">📍 Grande Lisboa</div>', stage, { top: '1290px' }),
+  preco: el('abs center', '<div class="pill or">💶 Preço na hora</div>', stage, { top: '1290px' }),
+  min: el('abs center', '<div class="pill">⏱️ Pedido em 2 minutos</div>', stage, { top: '1170px' }),
+  gratis: el('abs center', '<div class="pill or">Grátis e sem compromisso</div>', stage, { top: '1290px' }),
+};
+
+// ---------- 5. ATRIBUIÇÃO ----------
+const map = el('abs card', '', stage, { left: '110px', top: '330px', width: '860px', height: '820px', background: '#EEF2F8', overflow: 'hidden' });
+map.innerHTML = '<div style="position:absolute;inset:0;background-image:radial-gradient(rgba(11,31,61,.12) 3px,transparent 3px);background-size:46px 46px"></div>';
+const cx = 430, cy = 410;
+const pulse = el('abs', '', map, { left: cx - 50 + 'px', top: cy - 50 + 'px', width: '100px', height: '100px', borderRadius: '50%', border: '5px solid #F5821F' });
+const PROS = [[150, 150], [700, 130], [130, 640], [690, 660], [330, 110], [740, 400], [260, 420], [520, 690]].map(([x, y]) => ({ n: el('abs ring', SVGI(IC.user, 44, '#fff'), map, { left: x - 40 + 'px', top: y - 40 + 'px', width: '80px', height: '80px', background: '#0B1F3D' }), x, y }));
+const lineSvg = el('abs', `<svg width="860" height="820"><path id="ln" d="M${cx} ${cy} L740 400" stroke="#F5821F" stroke-width="8" stroke-linecap="round" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>`, map, { left: 0, top: 0 });
+const ln = lineSvg.querySelector('#ln');
+const clientPin = el('abs', SVGI(IC.pin, 120, '#F5821F', 2.2), map, { left: cx - 60 + 'px', top: cy - 115 + 'px' });
+const badgeZona = el('abs center', '<div class="pill">🛡️ Profissional verificado · da sua zona</div>', stage, { top: '1220px' });
+
+// ---------- 6. CONFIRMAÇÃO + CONTACTOS ----------
+const conf = el('abs card', `<div style="display:flex;align-items:center;gap:26px;padding:40px 46px"><div class="ring" style="width:110px;height:110px;background:#1E9E63;flex:none">${SVGI(IC.check, 64, '#fff', 3)}</div><div><div style="font-size:30px;font-weight:600;color:#62708A">Valor final</div><div style="font-size:58px;font-weight:900">Confirmado consigo</div></div></div>`, stage, { left: '110px', top: '540px', width: '860px' });
+const contact = el('abs card', '', stage, { left: '110px', top: '840px', width: '860px' });
+contact.innerHTML = `<div style="display:flex;align-items:center;gap:26px;padding:40px 46px"><div id="lk" class="ring" style="width:110px;height:110px;background:#0B1F3D;flex:none;position:relative"><span id="l1" style="position:absolute">${SVGI(IC.lock, 60, '#fff')}</span><span id="l2" style="position:absolute;opacity:0">${SVGI(IC.unlock, 60, '#fff')}</span></div><div id="ci"><div style="font-size:50px;font-weight:900">Contactos do pintor</div><div style="font-size:38px;color:#62708A;font-weight:600">9•• ••• ••• · nome@email.pt</div></div></div>`;
+const lk = contact.querySelector('#lk'), l1 = contact.querySelector('#l1'), l2 = contact.querySelector('#l2'), ci = contact.querySelector('#ci');
+const confNote = el('abs center', '<div class="pill or">🔓 Partilhados só depois de confirmar</div>', stage, { top: '1180px' });
+
+// ---------- 7. AVALIAÇÃO ----------
+const rate = el('abs card', '', stage, { left: '110px', top: '720px', width: '860px', padding: '50px', textAlign: 'center' });
+rate.innerHTML = '<div style="font-size:56px;font-weight:900;margin-bottom:30px">Avalie o serviço</div><div id="st" style="display:flex;justify-content:center;gap:26px"></div>';
+const STARS = [0, 1, 2, 3, 4].map(() => { const s = el('', SVGI(IC.star, 110, '#F5821F', 1.4), rate.querySelector('#st')); s.querySelector('path').setAttribute('fill', '#F5821F'); return s; });
+
+// ---------- 8. FIM ----------
+const endLogo = el('abs center', '<img src="../../assets/logo.png" style="width:660px;filter:brightness(0) invert(1)">', stage, { top: '400px' });
+const tag = ['Pintamos.', 'Cuidamos.', 'Cumprimos.'].map((w, i) => el('abs center big', w, stage, { top: 640 + i * 110 + 'px', fontSize: '96px', color: i === 1 ? '#F5821F' : '#fff' }));
+const endCta = el('abs center', '<div class="pill or" style="font-size:64px;padding:28px 54px">👆 Link na bio</div>', stage, { top: '1010px' });
+const endUrl = el('abs center', '<div style="font-size:46px;font-weight:800;color:#B9C3DA">pintura360.pt</div>', stage, { top: '1200px' });
+
+// ---------- LEGENDAS ----------
+const cap = el('', '', stage); cap.id = 'cap';
+const LINES = [[0, 4], [5, 10], [11, 14], [15, 17], [18, 20], [21, 25], [26, 29], [30, 35], [36, 39], [40, 46], [47, 50], [51, 56], [57, 63], [64, 68]];
+function caption(T) {
+  const t = T - P;
+  const li = LINES.findIndex(([a], i) => t >= WORDS[a][1] - .05 && (i === LINES.length - 1 || t < WORDS[LINES[i + 1][0]][1] - .05));
+  if (li < 0 || t > WORDS[69][1] - .1) { cap.innerHTML = ''; return; }
+  const [a, b] = LINES[li];
+  cap.innerHTML = WORDS.slice(a, b + 1).map((w, j) => { const i = a + j; const cls = t >= w[1] && t < WORDS[i + 1][1] ? 'now' : t >= w[1] ? 'on' : ''; return `<span class="w ${cls}">${w[0]}</span>`; }).join(' ');
+}
+
+window.TOTAL = TOTAL;
+window.renderAt = (T) => {
+  // 1. Gancho
+  const hOut = W('a', 1) - .15; // "A Pintura360"
+  hw.forEach((s, i) => pop(s, T, [W('precisa'), W('de'), W('pintar'), W('a'), W('casa')][i] - .05, { y: 70, s: .6, dur: .35 }));
+  hook.style.opacity = 1 - k(T, hOut, hOut + .25);
+  pop(hook2, T, W('nao') - .1, { y: 40 }); fade(hook2, T, hOut, .25);
+  qms.forEach((q, i) => { const p = k(T, .2 + i * .15, .6 + i * .15); q.style.opacity = p * (1 - k(T, hOut, hOut + .25)); q.style.transform = `rotate(${[-14, 12, 8, -10][i] + Math.sin(T * 3 + i) * 6}deg) translateY(${Math.sin(T * 2 + i) * 14}px)`; });
+
+  // 2–4. Telemóvel
+  const pIn = W('pintura360') - .1, pOut = W('nos') - .2;
+  show(phone, T > pIn - .01 && T < pOut + .6);
+  const ph = oc(k(T, pIn, pIn + .6)), px = oc(k(T, pOut, pOut + .5));
+  phone.style.transform = `translateY(${(1 - ph) * 1500 + px * 1500}px)`;
+  show(logoTop, T > pIn - .01 && T < pOut + .4); pop(logoTop, T, pIn, { y: -40, s: .8 }); fade(logoTop, T, pOut, .3);
+  const tCalc = W('ve') - .15, tP2 = W('pede') - .15, tP3 = W('minutos') + .1;
+  show(sHome, T < tCalc + .3); show(calc, T >= tCalc && T < tP2 + .3); show(sP2, T >= tP2 && T < tP3 + .3); show(sP3, T >= tP3);
+  [[calc, tCalc], [sP2, tP2], [sP3, tP3]].forEach(([n, t0]) => { const p = oc(k(T, t0, t0 + .3)); n.style.transform = `translateX(${(1 - p) * 500}px)`; });
+  const fi = Math.round(io(k(T, W('hora') - .2, W('calculadora') + .3)) * (CF.length - 1));
+  CF.forEach((f, i) => show(f, i === fi));
+  // pills
+  const pv = pills;
+  show(pv.verif, T > W('verificados') - .2 && T < tCalc + .3); pop(pv.verif, T, W('verificados') - .15, { x: -200, y: 0 }); fade(pv.verif, T, tCalc - .1);
+  show(pv.lisboa, T > W('grande') - .2 && T < tCalc + .3); pop(pv.lisboa, T, W('grande') - .15, { x: 200, y: 0 }); fade(pv.lisboa, T, tCalc - .1);
+  show(pv.preco, T > W('preco') - .2 && T < tP2 + .3); pop(pv.preco, T, W('preco') - .15, { y: 40 }); fade(pv.preco, T, tP2 - .1);
+  show(pv.min, T > W('dois') - .2 && T < pOut + .3); pop(pv.min, T, W('dois') - .15, { x: -200, y: 0 }); fade(pv.min, T, pOut);
+  show(pv.gratis, T > W('gratis') - .2 && T < pOut + .3); pop(pv.gratis, T, W('gratis') - .15, { x: 200, y: 0 }); fade(pv.gratis, T, pOut);
+
+  // 5. Atribuição
+  const mIn = W('nos') - .1, mOut = W('ele') - .2;
+  show(map, T > mIn - .01 && T < mOut + .35); show(badgeZona, T > W('verificado') - .2 && T < mOut + .35);
+  pop(map, T, mIn, { y: 80, s: .9 }); fade(map, T, mOut);
+  PROS.forEach(({ n }, i) => pop(n, T, mIn + .25 + i * .06, { y: 0, s: 0, dur: .35 }));
+  const pz = ((T - mIn) % 1.1) / 1.1;
+  pulse.style.opacity = T > mIn + .3 && T < W('profissional') ? 1 - pz : 0; pulse.style.transform = `scale(${1 + pz * 6})`;
+  const lp = io(k(T, W('profissional') - .1, W('profissional') + .5));
+  ln.setAttribute('stroke-dashoffset', 1 - lp);
+  PROS.forEach(({ n }, i) => { n.style.background = i === 5 && lp > .9 ? '#F5821F' : '#0B1F3D'; if (i !== 5) n.style.opacity = Math.min(+n.style.opacity, 1 - .7 * k(T, W('zona') - .2, W('zona') + .3)); });
+  pop(clientPin, T, mIn + .15, { y: -80 });
+  pop(badgeZona, T, W('verificado') - .1, { y: 40 }); fade(badgeZona, T, mOut);
+
+  // 6. Confirmação
+  const cIn = W('ele') - .1, cOut = W('no') - .2;
+  [conf, contact, confNote].forEach((n) => show(n, T > cIn - .01 && T < cOut + .35));
+  pop(conf, T, cIn, { y: 60 }); fade(conf, T, cOut);
+  pop(contact, T, W('depois') - .2, { y: 60 }); fade(contact, T, cOut);
+  const u = k(T, W('contactos') - .1, W('contactos') + .5);
+  ci.style.filter = `blur(${(1 - u) * 12}px)`; l1.style.opacity = 1 - u; l2.style.opacity = u; lk.style.background = u > .5 ? '#F5821F' : '#0B1F3D';
+  if (u > .5) ci.lastElementChild.textContent = 'Telefone e email do pintor';
+  else ci.lastElementChild.textContent = '9•• ••• ••• · nome@email.pt';
+  pop(confNote, T, W('partilhados') - .1, { y: 40 }); fade(confNote, T, cOut);
+
+  // 7. Avaliação
+  const rIn = W('no') - .1, rOut = W('pintura360', 1) - .2;
+  show(rate, T > rIn - .01 && T < rOut + .35); pop(rate, T, rIn, { y: 60 }); fade(rate, T, rOut);
+  STARS.forEach((s, i) => pop(s, T, W('avalia') - .1 + i * .12, { y: 0, s: 0, dur: .4 }));
+
+  // 8. Fim
+  const e0 = W('pintura360', 1) - .1;
+  [endLogo, ...tag, endCta, endUrl].forEach((n) => show(n, T > e0 - .01));
+  pop(endLogo, T, e0, { y: 0, s: .7 });
+  pop(tag[0], T, W('pintamos') - .1, { y: 40, s: 1.2 }); pop(tag[1], T, W('cuidamos') - .1, { y: 40, s: 1.2 }); pop(tag[2], T, W('cumprimos') - .1, { y: 40, s: 1.2 });
+  pop(endCta, T, W('link') - .2, { y: 60, s: .8 }); pop(endUrl, T, W('link') + .2, { y: 30 });
+  if (T > W('link') + .6) endCta.firstChild.style.transform = `scale(${1 + Math.max(0, Math.sin((T - W('link')) * 5)) * .05})`;
+
+  caption(T);
+};
+const ready = () => Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => (i.onload = i.onerror = r))));
+Promise.all([document.fonts.ready, ready()]).then(() => { window.renderAt(0); window.READY = true; });
+</script></body></html>

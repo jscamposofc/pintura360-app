@@ -20,24 +20,16 @@ são **sem voz**. Ver as colunas "Data" e "Formato" do registo.
 - Se a voz falhar (sem créditos, voz indisponível), não inventar: fazer o vídeo sem voz e dizer porquê.
   A voz prevista passa para o vídeo com voz seguinte.
 
-## Formatos
-### A) Reel de venda — o formato principal (modelo: `src/quanto-custa/`)
-~25–30 s, fundo azul-marinho com laranja, **gancho em letras gigantes no 1.º segundo**, telemóvel com o
-**site real** (calculadora, pedido de orçamento, inscrição de profissionais) capturado com `lib/capture-calc.js`,
-legendas grandes palavra a palavra, destaques (anel laranja, toque, números a contar) e CTA final
-"Experimente agora · 👆 Link na bio · pintura360.pt".
-- **Com voz**: narração + legendas palavra a palavra (como o modelo).
+## Formato (único, decidido a 05/12/2026: "vamos manter todos assim")
+**Todos os vídeos usam o layout do Reel de venda** — modelos: `src/quanto-custa/` e `src/o-que-e/`.
+~25–35 s, fundo azul-marinho com laranja, **gancho em letras gigantes no 1.º segundo**, telemóvel com o
+**site real** (página inicial, calculadora, pedido de orçamento, inscrição de profissionais) capturado do site local,
+cartões brancos animados (mapa de atribuição, confirmação, contactos, avaliação…), *pills* com os pontos-chave,
+legendas grandes palavra a palavra e fim com logótipo + "👆 Link na bio" + pintura360.pt.
+- **Com voz**: narração + legendas palavra a palavra.
 - **Sem voz**: a mesma estrutura, com as frases em texto grande animado em vez de narração, e música mais presente.
-
-### B) Whiteboard educativo (modelo: `src/medir-m2/`)
-~25–45 s, faixa laranja com o título em cima, fundo papel, **desenhos a tinta que se desenham sozinhos (sem mão)**,
-números e palavras "escritos à mão" (Caveat) e destaques a laranja. Desenhos: **uma só imagem** com 4 desenhos em
-grelha 2×2 (gpt-image-2.5-sunburst, preto sobre branco, sem texto), vetorizados com `lib/vectorize.py`.
-Usar sobretudo no vídeo com voz da semana quando o tema for educativo.
-
-### Escolha do formato
-- Vídeo com voz da semana: alterna entre **A** (venda) e **B** (whiteboard educativo) — ver o registo.
-- Vídeos sem voz: formato **A** sem voz.
+- Temas educativos (tintas, demãos, humidade…) também neste layout: gancho + cartões/ícones explicativos + ligação
+  à Pintura360 no fim. O whiteboard (`src/medir-m2/`) fica só como referência e **não** se usa na rotação.
 
 ## Regras
 - Português de Portugal (AO90). Tratamento por "você"/3.ª pessoa, como no site.
@@ -50,7 +42,7 @@ Usar sobretudo no vídeo com voz da semana quando o tema for educativo.
 - **Nunca inventar** clientes, avaliações, projetos, fotografias de obras, estatísticas ou números de profissionais.
   Imagens realistas geradas por IA só com a etiqueta "IMAGEM ILUSTRATIVA" (os desenhos a tinta não precisam).
 - Conteúdo técnico de pintura correto (tintas, demãos, preparação, humidade). Na dúvida, escolher outro tema.
-- Créditos ElevenLabs: imagens com 1 folha 2×2 por vídeo whiteboard; voz uma vez por vídeo; não repetir gerações.
+- Créditos ElevenLabs: voz uma vez por vídeo (2 variações por omissão, usar a 1.ª); não repetir gerações.
 - Cada vídeo numa pasta `src/<tema>/` (index.html + voz.mp3 + words.js + recursos), texto falado em
   `scripts/vo-<tema>.md`, legenda em `legendas/<data>-<tema>.md`, MP4 final em `out/pintura360-<tema>.mp4`.
 - Antes de entregar: stills de todas as cenas revistos e corrigidos (`lib/snap.js`), render final, `ffprobe`
@@ -61,8 +53,9 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 (misturar gerais e locais: #pintura #pintor #lisboa #grandelisboa #remodelacao #obras #casa #decoracao #pintura360).
 
 ## Temas por fazer (escolher o primeiro adequado; pode acrescentar temas novos)
-### Clientes — venda (formato A)
+### Clientes — venda
 - [x] Quanto custa, afinal, pintar a sua casa? (calculadora, 80 m²)
+- [x] O que é a Pintura360 (como funciona, do pedido à avaliação)
 - [ ] Interior ou exterior: porque é que o exterior custa mais
 - [ ] Com ou sem tinta incluída: a diferença de 30 %
 - [ ] Trabalhos pequenos: preço fixo até 20 m²
@@ -70,7 +63,7 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 - [ ] Pedido de orçamento em 2 minutos (o formulário passo a passo)
 - [ ] Profissionais verificados: o que confirmamos (NIF, atividade, experiência)
 - [ ] Só partilhamos contactos depois de confirmar
-### Clientes — educativos (formato B)
+### Clientes — educativos (no layout do Reel)
 - [x] Como medir os m² de uma divisão (teste de estilo)
 - [ ] Mate, acetinado ou brilhante: onde usar cada um
 - [ ] Preparar a casa antes da pintura
@@ -79,7 +72,7 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 - [ ] Primário: quando é preciso
 - [ ] Quando pintar o exterior (tempo, temperatura, humidade)
 - [ ] Cores para divisões pequenas
-### Profissionais — recrutamento (formato A, com ecrãs da página "Trabalhe Connosco")
+### Profissionais — recrutamento (com ecrãs da página "Trabalhe Connosco")
 - [ ] Pintor? Receba pedidos na sua zona sem concorrer por leads
 - [ ] Inscrição grátis e verificação em até 48 h
 - [ ] Como recebe um pedido (cliente já com área, prazo e estimativa)
@@ -89,6 +82,7 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 ## Registo da tarefa agendada
 | N.º | Data | Público | Formato | Voz | Tema | Pasta | Créditos ElevenLabs |
 |---|---|---|---|---|---|---|---|
-| 1 | 2026-12-05 | clientes | A venda, com voz | homem (Paulo Silva) | Quanto custa, afinal, pintar a sua casa? | src/quanto-custa | ~920 (voz, 2 variações) |
+| 1 | 2026-12-05 | clientes | Reel, com voz | homem (Paulo Silva) | Quanto custa, afinal, pintar a sua casa? | src/quanto-custa | ~920 (voz, 2 variações) |
+| 2 | 2026-12-05 | clientes | Reel, com voz (pedido do utilizador) | mulher (Clara) | O que é a Pintura360 | src/o-que-e | ~950 (voz, 2 variações) |
 
 (Teste de estilo, fora da contagem: whiteboard "Como medir os m²", voz Clara, ~1 480 créditos — `src/medir-m2`.)

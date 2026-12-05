@@ -9,11 +9,10 @@ cd video && npm install          # fontes Caveat/Kalam (o Playwright e o Chromiu
 ```
 
 ## Fazer um vídeo
-1. Copiar o modelo: `cp -r src/quanto-custa src/<tema>` (venda) ou `cp -r src/medir-m2 src/<tema>` (whiteboard).
+1. Copiar um modelo do Reel: `cp -r src/o-que-e src/<tema>` ou `cp -r src/quanto-custa src/<tema>` (todos os vídeos usam este layout).
 2. Voz (ElevenLabs, `eleven_v4`): guardar `src/<tema>/voz.mp3` e os tempos das palavras em `src/<tema>/words.js`.
 3. Site real no telemóvel (formato A): arrancar o site local e capturar
    `node lib/capture-calc.js http://localhost:3000 src/<tema>/cap 20 80 2 "Pintura Interior"`.
-4. Desenhos (formato B): gerar 1 folha 2×2 → `src/<tema>/img/c.png` → `python3 lib/vectorize.py src/<tema> a b c d`.
 5. Rever: `node lib/snap.js src/<tema>/index.html 1 4 8 …` (PNGs em `out/stills/`).
 6. Render: `node lib/render.js src/<tema>/index.html out/<tema>-silent.mp4`.
 7. Áudio (voz atrasada 0,3 s, música baixa, whooshes nas transições, −16 LUFS):
@@ -31,5 +30,6 @@ ffmpeg -y -i out/<tema>-silent.mp4 -i src/<tema>/voz.mp3 -i assets/music.mp3 -i 
 ## Vídeos feitos
 | Vídeo | Formato | Ficheiro |
 |---|---|---|
-| Quanto custa, afinal, pintar a sua casa? | A — venda, voz Paulo | `out/pintura360-reel-quanto-custa.mp4` |
-| Como medir os m² de uma divisão (teste) | B — whiteboard, voz Clara | `out/pintura360-whiteboard-medir-m2.mp4` |
+| Quanto custa, afinal, pintar a sua casa? | Reel, voz Paulo | `out/pintura360-reel-quanto-custa.mp4` |
+| O que é a Pintura360 | Reel, voz Clara | `out/pintura360-o-que-e.mp4` |
+| Como medir os m² de uma divisão (teste, fora da rotação) | whiteboard, voz Clara | `out/pintura360-whiteboard-medir-m2.mp4` |
