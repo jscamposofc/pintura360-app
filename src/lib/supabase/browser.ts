@@ -7,7 +7,12 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 // contrário do createBrowserClient() abaixo, este mantém e sincroniza a
 // sessão em cookies para o servidor também a reconhecer.
 export function createBrowserSessionClient() {
-  return createSsrBrowserClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  // detectSessionInUrl desligado: o RedefinirForm trata o ?code=/?token_hash=
+  // manualmente, e a deteção automática do SDK competia pelo código de
+  // utilização única, invalidando a sessão que a troca manual acabava de criar.
+  return createSsrBrowserClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { detectSessionInUrl: false },
+  });
 }
 
 // Cliente público (chave anon), usado no browser só para enviar fotografias
