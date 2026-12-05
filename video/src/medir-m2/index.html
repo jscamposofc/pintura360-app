@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><title>Pintura360 — scribe</title>
+<style>
+@font-face{font-family:Caveat;src:url(../../node_modules/@fontsource/caveat/files/caveat-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:Caveat;src:url(../../node_modules/@fontsource/caveat/files/caveat-latin-ext-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0100-024F}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#FBFAF6}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#FBFAF6;font-family:Inter,sans-serif}
+.band{position:absolute;left:0;top:0;width:1080px;height:430px;background:#F5821F;display:flex;align-items:center;justify-content:center;text-align:center;padding:60px 70px 0}
+.band h1{color:#fff;font-weight:800;font-size:76px;line-height:1.08;letter-spacing:-.02em}
+.paper{position:absolute;left:0;top:430px;width:1080px;height:1490px;background:radial-gradient(ellipse at 50% 40%,#FFFFFF 0%,#F7F5F0 100%)}
+.abs{position:absolute}
+.hand{font-family:Caveat,cursive;font-weight:700;color:#1B1B1B;white-space:nowrap;line-height:1}
+.or{color:#E8740F}
+svg{overflow:visible}
+#cap{position:absolute;left:60px;right:60px;bottom:200px;text-align:center;font-family:Inter,sans-serif;font-weight:600;font-size:38px;line-height:1.3;color:#3A4152}
+#logo{position:absolute;left:50%;bottom:70px;height:74px;transform:translateX(-50%)}
+</style></head>
+<body><div id="stage">
+  <div class="band"><h1>Como medir os m²<br>de uma divisão?</h1></div>
+  <div class="paper"></div>
+  <div id="cap"></div>
+  <img id="logo" src="../../assets/logo.png">
+</div>
+<script src="drawings.js"></script>
+<script>
+const P = 0.4; // atraso da voz
+const stage = document.getElementById('stage');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const k = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (p) => 1 - Math.pow(1 - p, 3);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent = stage, svg = false) => { const n = svg ? document.createElementNS(NS, tag) : document.createElement(tag); for (const [a, v] of Object.entries(attrs)) { if (a === 'style') Object.assign(n.style, v); else if (a === 'text') n.textContent = v; else if (a === 'html') n.innerHTML = v; else n.setAttribute(a, v); } parent.append(n); return n; };
+
+// ---- Desenho que se desenha sozinho ----
+function drawing(name, x, y, width) {
+  const D = DRAWINGS[name], s = width / D.w, h = D.h * s;
+  const wrap = el('div', { class: 'abs', style: { left: x + 'px', top: y + 'px', width: width + 'px', height: h + 'px' } });
+  const svg = el('svg', { width, height: h, viewBox: `0 0 ${D.w} ${D.h}` }, wrap, true);
+  const g = el('g', { fill: 'none', stroke: '#1B1B1B', 'stroke-width': (2.1 / s).toFixed(2), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg, true);
+  const ps = D.paths.map((d) => { const p = el('path', { d }, g, true); const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; return { p, L }; });
+  const total = ps.reduce((a, b) => a + b.L, 0);
+  const img = el('img', { src: `img/${name}.png`, style: { position: 'absolute', left: 0, top: 0, width: width + 'px', height: h + 'px', opacity: 0 } }, wrap);
+  return { wrap, h, update(t, t0, dur) {
+    const done = total * clamp((t - t0) / dur);
+    let acc = 0;
+    for (const { p, L } of ps) { const f = clamp((done - acc) / L); p.style.strokeDashoffset = L * (1 - f); acc += L; }
+    const fin = k(t, t0 + dur, t0 + dur + 0.5);
+    img.style.opacity = fin; svg.style.opacity = 1 - fin * 0.9;
+  } };
+}
+// ---- Texto "escrito à mão" (revela da esquerda para a direita) ----
+function hand(html, x, y, size, opts = {}) {
+  const n = el('div', { class: 'abs hand', html, style: { left: x + 'px', top: y + 'px', fontSize: size + 'px', clipPath: 'inset(-20% 100% -20% 0)' } });
+  if (opts.center) { n.style.left = '0'; n.style.width = '1080px'; n.style.textAlign = 'center'; }
+  return { n, update(t, t0, dur = 0.6) { const p = clamp((t - t0) / dur); if (opts.center) { n.style.clipPath = `inset(-20% ${50 - 50 * p}% -20% ${50 - 50 * p}%)`; } else n.style.clipPath = `inset(-20% ${100 - 100 * p}% -20% 0)`; } };
+}
+// ---- Traço laranja (sublinhado, círculo, seta) ----
+function stroke(d, opts = {}) {
+  const svg = el('svg', { width: 1080, height: 1920, class: 'abs', style: { left: 0, top: 0, pointerEvents: 'none' } }, stage, true);
+  const p = el('path', { d, fill: 'none', stroke: opts.color || '#E8740F', 'stroke-width': opts.w || 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg, true);
+  const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+  return { n: svg, update(t, t0, dur = 0.5) { p.style.strokeDashoffset = L * (1 - ease(clamp((t - t0) / dur))); } };
+}
+// ---- Cenas ----
+const scenes = [];
+function scene(a, b, build) { const root = el('div', { class: 'abs', style: { left: 0, top: 0, width: '1080px', height: '1920px' } }); const prev = stage; const items = []; const api = { add: (x) => (root.append(x.n || x.wrap), x) }; const up = build(api); scenes.push({ a, b, root, up }); stage.insertBefore(root, document.getElementById('cap')); }
+
+// 1) Quantos metros quadrados vai pintar?
+scene(0, 4.45, (S) => { const q = S.add(drawing('quarto', 90, 640, 900)); return (t) => q.update(t, 0.35, 3.3); });
+
+// 2) Meça o comprimento de cada parede: 4 + 3 + 4 + 3 = 14 m
+scene(4.45, 11.8, (S) => {
+  const f = S.add(drawing('fita', 150, 520, 780));
+  const toks = [['4', 6.84], ['+ 3', 7.84], ['+ 4', 8.8], ['+ 3', 9.76]];
+  let x = 180; const parts = toks.map(([s, c]) => { const h = S.add(hand(s, x, 1060, 150)); x += s.length > 1 ? 200 : 110; return [h, c]; });
+  const eq = S.add(hand('= <span class="or">14 m</span>', 330, 1250, 170));
+  const ul = S.add(stroke('M 480 1440 C 600 1428 720 1432 800 1446', { w: 10 }));
+  return (t) => { f.update(t, 4.6, 1.8); parts.forEach(([h, c]) => h.update(t, c - 0.15, 0.4)); eq.update(t, 10.5, 0.6); ul.update(t, 11.15, 0.4); };
+});
+
+// 3) Multiplique pela altura: 2,60 m → ≈ 36 m²
+scene(11.8, 18.35, (S) => {
+  const q = S.add(drawing('quarto', 150, 500, 780));
+  const arrow = S.add(stroke('M 985 560 L 985 900 M 965 585 L 985 558 L 1005 585 M 965 875 L 985 902 L 1005 875', { w: 7 }));
+  const alt = S.add(hand('<span class="or">2,60 m</span>', 1000, 820, 66)); alt.n.style.transform = 'rotate(-90deg)'; alt.n.style.transformOrigin = '0 0';
+  const mult = S.add(hand('14 m × 2,60 m', 0, 1080, 140, { center: true }));
+  const res = S.add(hand('≈ <span class="or">36 m²</span>', 0, 1260, 190, { center: true }));
+  const circ = S.add(stroke('M 430 1300 C 470 1240 820 1235 870 1330 C 905 1420 700 1470 560 1462 C 430 1455 380 1400 410 1330 C 420 1310 440 1295 470 1285', { w: 8 }));
+  return (t) => { q.update(t, 11.9, 1.0); arrow.update(t, 13.5, 0.5); alt.update(t, 13.8, 0.5); mult.update(t, 12.2, 1.2); res.update(t, 16.0, 0.6); circ.update(t, 16.9, 0.6); };
+});
+
+// 4) Vai pintar o teto? Junte mais doze.
+scene(18.35, 21.3, (S) => {
+  const r = S.add(drawing('rolo', 150, 520, 780));
+  const teto = S.add(hand('+ teto <span class="or">12 m²</span>', 0, 1100, 140, { center: true }));
+  const tot = S.add(hand('≈ 48 m² no total', 0, 1280, 110, { center: true }));
+  return (t) => { r.update(t, 18.45, 1.5); teto.update(t, 19.85, 0.6); tot.update(t, 20.6, 0.5); };
+});
+
+// 5) Depois, é só pôr o valor na calculadora da Pintura360.
+scene(21.3, 99, (S) => {
+  const ph = S.add(drawing('telemovel', 360, 500, 360));
+  const t1 = S.add(hand('Calcule o seu preço em', 0, 1010, 92, { center: true }));
+  const t2 = S.add(hand('<span class="or">pintura360.pt</span>', 0, 1130, 150, { center: true }));
+  const ul = S.add(stroke('M 250 1305 C 450 1290 650 1292 830 1310', { w: 10 }));
+  return (t) => { ph.update(t, 21.4, 1.4); t1.update(t, 22.7, 0.7); t2.update(t, 23.6, 0.7); ul.update(t, 24.4, 0.5); };
+});
+
+// Legendas (tempos reais das palavras)
+const CAPS = [[0, 4.0, 'Quantos metros quadrados vai pintar? É mais simples do que parece.'], [4.16, 11.3, 'Meça o comprimento de cada parede: 4 + 3 + 4 + 3. Catorze metros.'], [11.52, 17.9, 'Multiplique pela altura: 2,60 m. São cerca de 36 m² de parede.'], [18.08, 20.9, 'Vai pintar o teto? Junte mais doze.'], [21.0, 25.4, 'Depois, é só pôr o valor na calculadora da Pintura360.']].map(([a, b, s]) => [a + P, b + P, s]);
+const cap = document.getElementById('cap');
+
+window.TOTAL = 27.4;
+window.renderAt = (T) => {
+  for (const s of scenes) {
+    const on = T >= s.a - 0.01 && T < s.b;
+    s.root.style.display = on ? 'block' : 'none';
+    if (!on) continue;
+    s.up(T);
+    // "apagar" o quadro no fim da cena
+    const e = k(T, s.b - 0.35, s.b);
+    s.root.style.opacity = 1 - e; s.root.style.filter = e ? `blur(${e * 6}px)` : '';
+  }
+  const c = CAPS.find(([a, b]) => T >= a && T < b + 0.2);
+  cap.textContent = c ? c[2] : '';
+};
+document.fonts.ready.then(() => { window.renderAt(0); window.READY = true; });
+</script></body></html>

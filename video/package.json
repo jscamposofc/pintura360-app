@@ -1,0 +1,13 @@
+{
+  "name": "pintura360-video",
+  "private": true,
+  "description": "Vídeos Pintura360 para o Instagram (HTML animado → frames → MP4).",
+  "scripts": {
+    "snap": "node lib/snap.js",
+    "render": "node lib/render.js"
+  },
+  "dependencies": {
+    "@fontsource/caveat": "^5.2.0",
+    "@fontsource/kalam": "^5.2.0"
+  }
+}
