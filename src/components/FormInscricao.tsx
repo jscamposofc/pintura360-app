@@ -3,7 +3,7 @@ import { inscreverProfissional } from "@/lib/actions/profissionais";
 // Formulário de inscrição de parceiro (usado na área de parceiro, com conta).
 export default function FormInscricao({ nome, telefone, email }: { nome: string; telefone: string; email: string }) {
   return (
-    <form className="conta-card conta-inscricao" action={inscreverProfissional} encType="multipart/form-data">
+    <form className="conta-card conta-inscricao" action={inscreverProfissional}>
       <h3 className="conta-h3">1. Dados da empresa / profissional</h3>
       <div className="field-row-2">
         <div className="field"><label htmlFor="i-nome">Nome completo *</label><input id="i-nome" type="text" name="nome" defaultValue={nome} required /></div>
