@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createSessionClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { destinoDe, getSessao, soDigitos } from "@/lib/conta";
+import { enviarBoasVindas } from "@/lib/email";
 
 const txt = (v: FormDataEntryValue | null, max: number) => String(v ?? "").trim().slice(0, max);
 
@@ -73,11 +74,29 @@ export async function criarConta(formData: FormData) {
   const { error: eLogin } = await supabase.auth.signInWithPassword({ email, password });
   if (eLogin) console.error("criarConta/login", eLogin.name, eLogin.status, eLogin.message);
 
+  await enviarBoasVindas({ to: email, nome, papel: tipo });
+
   if (tipo === "cliente") {
     const ligado = ref ? await ligarPedido(criado.user.id, ref, telefone) : false;
     redirect(ligado ? "/cliente?ligado=1" : ref ? `/cliente?ref=${encodeURIComponent(ref)}` : "/cliente?bemvindo=1");
   }
   redirect("/parceiro?bemvindo=1");
+}
+
+export async function pedirRecuperacaoPassword(formData: FormData) {
+  const tipo = txt(formData.get("tipo"), 20) === "profissional" ? "profissional" : "cliente";
+  const email = txt(formData.get("email"), 120).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) voltar(tipo, "recuperar", "dados");
+
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const supabase = await createSessionClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${site}/entrar/redefinir`,
+  });
+  // Não reportamos se o email existe ou não (evita confirmar contas a terceiros).
+  if (error) console.error("pedirRecuperacaoPassword", error.name, error.status, error.message);
+
+  redirect(`/entrar?tipo=${tipo}&modo=recuperado`);
 }
 
 export async function sair() {

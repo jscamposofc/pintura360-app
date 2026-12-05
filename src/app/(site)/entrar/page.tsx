@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { criarConta, entrar } from "@/lib/actions/contas";
+import { criarConta, entrar, pedirRecuperacaoPassword } from "@/lib/actions/contas";
 import { destinoDe, getSessao } from "@/lib/conta";
 
 export const metadata = { title: "Entrar ou criar conta — Pintura360" };
@@ -38,7 +38,7 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<S
   if (sessao) redirect(destinoDe(sessao.papel));
 
   const tipo = sp.tipo === "profissional" ? "profissional" : sp.tipo === "cliente" ? "cliente" : null;
-  const modo = sp.modo === "criar" ? "criar" : "entrar";
+  const modo = sp.modo === "criar" ? "criar" : sp.modo === "recuperar" ? "recuperar" : sp.modo === "recuperado" ? "recuperado" : "entrar";
   const erro = sp.erro ? ERROS[sp.erro] : null;
   const ref = (sp.ref ?? "").slice(0, 20);
   const link = (t: string, m: string) => `/entrar?tipo=${t}&modo=${m}${ref ? `&ref=${encodeURIComponent(ref)}` : ""}`;
@@ -48,7 +48,15 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<S
       <div className="wrap">
         <div className="section-head center">
           <p className="section-eyebrow">Área Pintura360</p>
-          <h2>{tipo ? (modo === "criar" ? "Criar conta" : "Entrar na sua conta") : "Como quer entrar?"}</h2>
+          <h2>
+            {!tipo
+              ? "Como quer entrar?"
+              : modo === "criar"
+                ? "Criar conta"
+                : modo === "recuperar" || modo === "recuperado"
+                  ? "Recuperar palavra-passe"
+                  : "Entrar na sua conta"}
+          </h2>
           {!tipo && <p>Escolha o tipo de conta. Pode entrar ou criar uma conta nova no passo seguinte.</p>}
         </div>
 
@@ -88,9 +96,26 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<S
                 <button type="submit" className="btn btn-orange">Entrar</button>
                 <p className="conta-nota">
                   Ainda não tem conta? <Link href={link(tipo, "criar")}>Criar conta de {tipo}</Link>
-                  <br />Esqueceu-se da palavra-passe? <a href="https://wa.me/351928358968?text=Ol%C3%A1!%20Preciso%20de%20recuperar%20o%20acesso%20%C3%A0%20minha%20conta%20Pintura360." target="_blank" rel="noopener noreferrer">Fale connosco no WhatsApp</a>
+                  <br />Esqueceu-se da palavra-passe? <Link href={link(tipo, "recuperar")}>Recuperar acesso</Link>
                 </p>
               </form>
+            ) : modo === "recuperar" ? (
+              <form action={pedirRecuperacaoPassword} className="conta-form">
+                <input type="hidden" name="tipo" value={tipo} />
+                <p className="conta-info">Indique o email da sua conta — enviamos um link para definir uma nova palavra-passe.</p>
+                <div className="field"><label htmlFor="email">Email</label><input id="email" type="email" name="email" autoComplete="username" required autoFocus /></div>
+                <button type="submit" className="btn btn-orange">Enviar link de recuperação</button>
+                <p className="conta-nota">
+                  <Link href={link(tipo, "entrar")}>Voltar a entrar</Link>
+                </p>
+              </form>
+            ) : modo === "recuperado" ? (
+              <div className="conta-form">
+                <div className="conta-ok">Se existir uma conta com esse email, enviámos um link para definir uma nova palavra-passe. Verifique a caixa de entrada (e spam).</div>
+                <p className="conta-nota" style={{ marginTop: 16 }}>
+                  <Link href={link(tipo, "entrar")}>Voltar a entrar</Link>
+                </p>
+              </div>
             ) : (
               <form action={criarConta} className="conta-form">
                 <input type="hidden" name="tipo" value={tipo} />
