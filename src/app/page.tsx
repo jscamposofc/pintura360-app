@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createPublicClient } from "@/lib/supabase/public";
 import ProcessAnimation from "@/components/ProcessAnimation";
+import VideoExplicativo from "@/components/VideoExplicativo";
 
 export default async function Home() {
   const supabase = createPublicClient();
@@ -44,6 +45,13 @@ export default async function Home() {
             <h2>Do pedido à parede pintada, em 4 passos.</h2>
           </div>
           <ProcessAnimation />
+          <div style={{ marginTop: 40 }}>
+            <VideoExplicativo
+              nome="pintura360-video1"
+              titulo="Veja como funciona a contratação"
+              duracao="1:16"
+            />
+          </div>
           <div className="center" style={{ marginTop: 28 }}>
             <Link href="/como-funciona" className="btn btn-outline-navy">Ver como funciona em detalhe</Link>
           </div>

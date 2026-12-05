@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ProcessAnimation from "@/components/ProcessAnimation";
+import VideoExplicativo from "@/components/VideoExplicativo";
 
 export const metadata = { title: "Como Funciona — Pintura360" };
 
@@ -20,10 +21,15 @@ export default function ComoFunciona() {
       <section className="section-sm">
         <div className="container">
           <ProcessAnimation />
-          {/* Narração em voz (ElevenLabs) — a adicionar assim que o áudio estiver pronto. */}
-          <p className="muted center" style={{ marginTop: 16, fontSize: ".85rem" }}>
-            🔊 Narração em áudio a chegar em breve.
-          </p>
+          <div style={{ marginTop: 40 }}>
+            <VideoExplicativo
+              id="video-como-contratar"
+              nome="pintura360-video1"
+              titulo="Como funciona a contratação"
+              duracao="1:16"
+              descricao="Do pedido de orçamento ao serviço concluído, passo a passo."
+            />
+          </div>
         </div>
       </section>
 

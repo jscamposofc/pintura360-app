@@ -1,4 +1,5 @@
 import { inscreverProfissional } from "@/lib/actions/profissionais";
+import VideoExplicativo from "@/components/VideoExplicativo";
 
 export const metadata = { title: "Torne-se Parceiro — Pintura360" };
 
@@ -26,6 +27,22 @@ export default async function TrabalheConnosco({
             <div className="step-card"><span className="step-num">2</span><h3>Aguarde verificação</h3><p className="muted">Confirmamos os seus dados antes de ativar o perfil.</p></div>
             <div className="step-card"><span className="step-num">3</span><h3>Receba pedidos</h3><p className="muted">Entramos em contacto quando houver um pedido na sua zona.</p></div>
           </div>
+        </div>
+      </section>
+
+      <section className="section-sm">
+        <div className="container">
+          <div className="center" style={{ maxWidth: 640, margin: "0 auto 24px" }}>
+            <span className="eyebrow">Como funcionamos</span>
+            <h2 style={{ fontSize: "1.6rem" }}>Veja como trabalhamos com os nossos parceiros</h2>
+          </div>
+          <VideoExplicativo
+            id="video-profissionais"
+            nome="pintura360-video3"
+            titulo="Para profissionais: como funcionamos"
+            duracao="1:43"
+            descricao="Inscrição, verificação, receção de pedidos e avaliações."
+          />
         </div>
       </section>
 
