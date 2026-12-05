@@ -4,9 +4,9 @@ import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { exigirMembro } from "@/lib/membro";
 
-const ESTADOS_VALIDOS = ["novo", "contactado", "atribuido", "pago", "concluido", "cancelado"];
+const ESTADOS_VALIDOS = ["novo", "contactado", "publicado", "atribuido", "pago", "concluido", "cancelado"];
 const ESTADO_TEXTO: Record<string, string> = {
-  novo: "Novo", contactado: "Contactado", atribuido: "Atribuído", pago: "Sinal pago", concluido: "Concluído", cancelado: "Cancelado",
+  novo: "Novo", contactado: "Contactado", publicado: "Publicado aos profissionais", atribuido: "Atribuído", pago: "Sinal pago", concluido: "Concluído", cancelado: "Cancelado",
 };
 
 
@@ -41,6 +41,21 @@ export async function atualizarEstado(formData: FormData) {
   revalidarPedido(id);
 }
 
+// Publica o pedido para todos os profissionais aprovados da zona: deixa de ser
+// atribuído manualmente e passa a poder ser aceite por quem chegar primeiro.
+export async function publicarPedido(formData: FormData) {
+  const m = await exigirMembro("pedidos_gerir");
+  const id = Number(formData.get("id"));
+  if (!id) return;
+  const supabase = createAdminClient();
+  const { data: atual } = await supabase.from("pedidos").select("status").eq("id", id).single();
+  if (!atual || !["novo", "contactado"].includes(atual.status)) return;
+  await supabase.from("pedidos").update({ status: "publicado" }).eq("id", id);
+  await registarEvento(id, "estado", "Pedido publicado aos profissionais da zona", m.nome);
+  revalidarPedido(id);
+  revalidatePath("/parceiro");
+}
+
 export async function atribuirPedido(formData: FormData) {
   const m = await exigirMembro("pedidos_atribuir");
   const id = Number(formData.get("id"));
@@ -54,7 +69,7 @@ export async function atribuirPedido(formData: FormData) {
   ]);
   if (!pedido || !pro || pro.status !== "aprovado") return;
 
-  const novoEstado = pedido.status === "novo" || pedido.status === "contactado" ? "atribuido" : pedido.status;
+  const novoEstado = ["novo", "contactado", "publicado"].includes(pedido.status) ? "atribuido" : pedido.status;
   await supabase.from("pedidos").update({ profissional_id: profissionalId, status: novoEstado }).eq("id", id);
   await registarEvento(id, "atribuicao", `Atribuído a ${pro.empresa || pro.nome}`, m.nome);
   revalidarPedido(id);

@@ -5,13 +5,14 @@ import "server-only";
 export const ESTADOS = {
   novo: "Novo",
   contactado: "Contactado",
+  publicado: "Publicado aos profissionais",
   atribuido: "Atribuído",
   pago: "Sinal pago",
   concluido: "Concluído",
   cancelado: "Cancelado",
 } as const;
 export type Estado = keyof typeof ESTADOS;
-export const ORDEM_ESTADOS: Estado[] = ["novo", "contactado", "atribuido", "pago", "concluido"];
+export const ORDEM_ESTADOS: Estado[] = ["novo", "contactado", "publicado", "atribuido", "pago", "concluido"];
 
 export type Pedido = {
   id: number;

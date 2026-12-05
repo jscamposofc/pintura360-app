@@ -210,3 +210,12 @@ main .container{ max-width:var(--maxw); }
 .page-hero .step-card{ color:var(--ink); }
 .page-hero .step-card h3{ color:var(--navy); }
 .page-hero .step-card .muted, .page-hero .card .muted{ color:var(--muted); }
+
+/* Vídeo explicativo (motion graphics com narração ElevenLabs) */
+.video-explicativo{max-width:880px;margin:0 auto;scroll-margin-top:90px}
+.video-explicativo-frame{border-radius:14px;overflow:hidden;background:var(--navy);box-shadow:0 10px 30px -12px rgba(11,31,61,.18);aspect-ratio:16/9}
+.video-explicativo-frame video{display:block;width:100%;height:100%;object-fit:cover}
+.video-explicativo figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px;font-size:.95rem}
+.video-explicativo figcaption strong{color:var(--navy)}
+.video-explicativo-dur{font-size:.78rem;font-weight:700;color:var(--orange-dark);background:#FFF1E2;padding:4px 10px;border-radius:999px}
+.video-explicativo figcaption .muted{flex-basis:100%}

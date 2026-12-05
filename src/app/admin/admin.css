@@ -69,6 +69,7 @@ a.adm-kpi:hover{ border-color:var(--orange); }
 .pill::before{ content:''; width:6px; height:6px; border-radius:50%; background:currentColor; }
 .pill-novo{ background:#EAF1FF; color:#1F4E9C; }
 .pill-contactado{ background:#F1ECFB; color:#5B3FA0; }
+.pill-publicado{ background:#E3F6F8; color:#117A8B; }
 .pill-atribuido{ background:#FFF1E2; color:var(--orange-dark); }
 .pill-pago{ background:#E6F6EE; color:#1E7E50; }
 .pill-concluido{ background:#E3EAF5; color:var(--navy); }

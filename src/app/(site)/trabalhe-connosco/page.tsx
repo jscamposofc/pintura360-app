@@ -1,4 +1,5 @@
 import Link from "next/link";
+import VideoExplicativo from "@/components/VideoExplicativo";
 
 export const metadata = { title: "Torne-se Parceiro — Pintura360" };
 
@@ -38,6 +39,18 @@ export default function TrabalheConnosco() {
               <Link href="/entrar?tipo=profissional&modo=entrar" className="btn btn-outline-navy">Já tenho conta</Link>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="section-sm">
+        <div className="container" style={{ maxWidth: 880 }}>
+          <VideoExplicativo
+            id="video-profissionais"
+            nome="pintura360-video3"
+            titulo="Para profissionais: como funcionamos"
+            duracao="1:43"
+            descricao="Inscrição, verificação, receção de pedidos e avaliações."
+          />
         </div>
       </section>
     </>

@@ -1,4 +1,5 @@
 import Orcamento from "@/components/Orcamento";
+import VideoExplicativo from "@/components/VideoExplicativo";
 
 // Página inicial — layout do site original (pintura360.pt).
 
@@ -88,6 +89,23 @@ export default function Home() {
         </div>
       </section>
 
+      {/* VÍDEO EXPLICATIVO */}
+      <section id="como-funciona">
+        <div className="wrap">
+          <div className="section-head reveal">
+            <p className="section-eyebrow">Como Funciona</p>
+            <h2>Veja como funciona a contratação.</h2>
+          </div>
+          <div className="reveal">
+            <VideoExplicativo
+              nome="pintura360-video1"
+              titulo="Veja como funciona a contratação"
+              duracao="1:16"
+            />
+          </div>
+        </div>
+      </section>
+
       {/* CALCULADORA */}
       <section className="calc-section" id="orcamento">
         <div className="wrap">
@@ -98,6 +116,14 @@ export default function Home() {
           </div>
           <div className="calc-card reveal" id="wizardCard">
             <Orcamento />
+          </div>
+          <div className="reveal" style={{ marginTop: 40 }}>
+            <VideoExplicativo
+              id="video-calculadora"
+              nome="pintura360-video2"
+              titulo="A calculadora e os metros quadrados"
+              duracao="2:03"
+            />
           </div>
         </div>
       </section>

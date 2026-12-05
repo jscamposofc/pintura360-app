@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { BUCKET_FOTOS } from "@/lib/storage";
-import { atribuirPedido, atualizarEstado, guardarNotas, removerAtribuicao } from "@/lib/actions/admin";
+import { atribuirPedido, atualizarEstado, guardarNotas, publicarPedido, removerAtribuicao } from "@/lib/actions/admin";
 import {
   ESTADOS, METODO_LABELS, ORDEM_ESTADOS, PLANO_LABELS, data, dataHora, divisoesTexto, euros,
   sugerirParceiros, telefoneWa, type Estado, type Evento, type Pedido, type Profissional,
@@ -202,6 +202,17 @@ export default async function AdminPedido({ params }: { params: Promise<{ id: st
               </div>
             ) : (
               <p className="adm-muted" style={{ marginBottom: 12 }}>Ainda não atribuído.</p>
+            )}
+
+            {!atribuido && podeAtribuir && ["novo", "contactado"].includes(p.status) && (
+              <form action={publicarPedido} style={{ marginBottom: 14 }}>
+                <input type="hidden" name="id" value={p.id} />
+                <button type="submit" className="btn btn-outline-navy">Publicar para todos os profissionais da zona</button>
+                <p className="adm-muted" style={{ marginTop: 6, fontSize: 12.5 }}>Fica visível a todos os parceiros aprovados da zona — o primeiro a aceitar fica com o trabalho.</p>
+              </form>
+            )}
+            {p.status === "publicado" && (
+              <p className="adm-muted" style={{ marginBottom: 14 }}>📢 Publicado aos profissionais da zona — a aguardar que alguém aceite.</p>
             )}
 
             {!podeAtribuir ? (

@@ -4,6 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { BUCKET_FOTOS } from "@/lib/storage";
 import { getSessao, destinoDe } from "@/lib/conta";
 import { sair } from "@/lib/actions/contas";
+import { aceitarPedido } from "@/lib/actions/parceiro-pedidos";
+import { euros } from "@/lib/admin-dados";
 import FormInscricao from "@/components/FormInscricao";
 
 export const metadata = { title: "Área de parceiro — Pintura360" };
@@ -27,12 +29,18 @@ type Trabalho = {
   plano: string | null; materials_included: boolean | null; status: string; fotos: string[] | null;
 };
 
+type Disponivel = {
+  id: number; created_at: string; referencia: string | null; servico: string; area_faturavel: number | null;
+  estado_superficie: string | null; prazo: string | null; distrito: string | null; concelho: string;
+  plano: string | null; materials_included: boolean | null; estimated_price: number | null;
+};
+
 const fmt = new Intl.DateTimeFormat("pt-PT", { timeZone: "Europe/Lisbon", day: "2-digit", month: "short", year: "numeric" });
 
 export default async function AreaParceiro({
   searchParams,
 }: {
-  searchParams: Promise<{ bemvindo?: string; inscrito?: string; erro?: string }>;
+  searchParams: Promise<{ bemvindo?: string; inscrito?: string; erro?: string; aceite?: string }>;
 }) {
   const sp = await searchParams;
   const sessao = await getSessao();
@@ -42,11 +50,12 @@ export default async function AreaParceiro({
   const supabase = createAdminClient();
   const { data: pro } = await supabase
     .from("profissionais")
-    .select("id, nome, empresa, status, concelhos, servicos, created_at")
+    .select("id, nome, empresa, status, distrito, concelhos, servicos, created_at")
     .eq("user_id", sessao.id)
     .maybeSingle();
 
   let trabalhos: Trabalho[] = [];
+  let disponiveis: Disponivel[] = [];
   const fotosPorPedido = new Map<number, string[]>();
   if (pro?.status === "aprovado") {
     const { data } = await supabase
@@ -56,6 +65,15 @@ export default async function AreaParceiro({
       .in("status", ["atribuido", "pago", "concluido"])
       .order("created_at", { ascending: false });
     trabalhos = (data ?? []) as Trabalho[];
+
+    const { data: publicados } = await supabase
+      .from("pedidos")
+      .select("id, created_at, referencia, servico, area_faturavel, estado_superficie, prazo, distrito, concelho, plano, materials_included, estimated_price")
+      .eq("status", "publicado")
+      .order("created_at", { ascending: false });
+    disponiveis = ((publicados ?? []) as Disponivel[]).filter(
+      (p) => p.distrito === pro.distrito || pro.concelhos.includes(p.concelho)
+    );
     const todas = trabalhos.flatMap((t) => t.fotos ?? []);
     if (todas.length) {
       const { data: signed } = await supabase.storage.from(BUCKET_FOTOS).createSignedUrls(todas, 60 * 60);
@@ -83,7 +101,9 @@ export default async function AreaParceiro({
         </div>
 
         {sp.bemvindo && !pro && <div className="conta-ok">Conta criada. Falta só a inscrição da sua empresa — preencha o formulário abaixo.</div>}
-        {sp.erro && <div className="conta-erro">Não foi possível submeter a inscrição. Verifique os dados (NIF com 9 dígitos, pelo menos um serviço) e tente novamente.</div>}
+        {sp.erro === "ja_aceite" && <div className="conta-erro">Esse pedido já foi aceite por outro profissional entretanto.</div>}
+        {sp.erro && sp.erro !== "ja_aceite" && <div className="conta-erro">Não foi possível submeter a inscrição. Verifique os dados (NIF com 9 dígitos, pelo menos um serviço) e tente novamente.</div>}
+        {sp.aceite && <div className="conta-ok">Pedido aceite! Já tem os contactos do cliente em &quot;Os meus trabalhos&quot;.</div>}
 
         {!pro && (
           <>
@@ -124,7 +144,41 @@ export default async function AreaParceiro({
         {pro?.status === "aprovado" && (
           <>
             <div className="conta-ok">✓ Parceiro verificado · Zona: {pro.concelhos.join(", ")}</div>
-            <h3 className="conta-h3">Os meus trabalhos</h3>
+
+            <h3 className="conta-h3">Pedidos disponíveis na sua zona</h3>
+            {disponiveis.length === 0 ? (
+              <div className="conta-vazio">
+                <strong>Sem pedidos disponíveis neste momento.</strong>
+                <p>Assim que houver um pedido publicado na sua zona, aparece aqui — o primeiro a aceitar fica com o trabalho.</p>
+              </div>
+            ) : (
+              <div className="conta-pedidos">
+                {disponiveis.map((d) => (
+                  <div className="conta-pedido" key={d.id}>
+                    <div className="conta-pedido-top">
+                      <div>
+                        <span className="conta-ref">{d.referencia ?? `#${d.id}`}</span>
+                        <strong>{d.servico} · {d.area_faturavel ?? "—"} m²</strong>
+                        <small>{d.concelho}{d.distrito ? `, ${d.distrito}` : ""} · {fmt.format(new Date(d.created_at))}</small>
+                      </div>
+                      <form action={aceitarPedido}>
+                        <input type="hidden" name="id" value={d.id} />
+                        <button type="submit" className="btn btn-orange">Aceitar</button>
+                      </form>
+                    </div>
+                    <div className="conta-dl">
+                      <div><span>Plano</span><strong>{d.plano ? d.plano[0].toUpperCase() + d.plano.slice(1) : "—"}</strong></div>
+                      <div><span>Materiais</span><strong>{d.materials_included ? "Fornecidos pela Pintura360" : "Fornecidos pelo cliente"}</strong></div>
+                      <div><span>Superfícies</span><strong>{d.estado_superficie ?? "—"}</strong></div>
+                      <div><span>Prazo</span><strong>{d.prazo ?? "—"}</strong></div>
+                      {d.estimated_price != null && <div><span>Estimativa</span><strong>{euros(d.estimated_price)}</strong></div>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <h3 className="conta-h3" style={{ marginTop: 32 }}>Os meus trabalhos</h3>
             {trabalhos.length === 0 ? (
               <div className="conta-vazio">
                 <strong>Ainda não tem trabalhos atribuídos.</strong>
