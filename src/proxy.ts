@@ -37,9 +37,19 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  const publicoParceiro = ["/parceiro/login", "/parceiro/definir-password"];
+  const isParceiroArea = request.nextUrl.pathname.startsWith("/parceiro") &&
+    !publicoParceiro.includes(request.nextUrl.pathname);
+
+  if (isParceiroArea && !user) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/parceiro/login";
+    return NextResponse.redirect(url);
+  }
+
   return response;
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/parceiro/:path*"],
 };

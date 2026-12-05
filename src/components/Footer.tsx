@@ -22,6 +22,7 @@ export default function Footer() {
           <h4>Para Profissionais</h4>
           <ul>
             <li><Link href="/trabalhe-connosco">Inscrever a minha empresa</Link></li>
+            <li><Link href="/parceiro/login">Portal do Profissional (entrar)</Link></li>
             <li><Link href="/termos">Termos para parceiros</Link></li>
           </ul>
         </div>

@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import AdminTabs from "@/components/admin/AdminTabs";
-import { atribuirPedido, marcarPedido } from "@/lib/actions/admin";
+import { atribuirPedido, marcarPedido, publicarPedido } from "@/lib/actions/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +26,7 @@ type Pedido = {
 type ProfissionalLinha = { id: number; nome: string; empresa: string | null; status: string };
 
 const ESTADOS: Record<string, string> = {
-  novo: "Novo", atribuido: "Atribuído", pago: "Pago", concluido: "Concluído",
+  novo: "Novo", publicado: "Publicado", atribuido: "Atribuído", pago: "Pago", concluido: "Concluído",
 };
 
 export default async function AdminPedidos() {
@@ -74,6 +74,12 @@ export default async function AdminPedidos() {
                 {atribuido && <p style={{ margin: "6px 0 0" }}><strong>Atribuído a:</strong> {atribuido.empresa || atribuido.nome}</p>}
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-end" }}>
+                {p.status === "novo" && (
+                  <form action={publicarPedido}>
+                    <input type="hidden" name="id" value={p.id} />
+                    <button className="btn btn-orange btn-sm" type="submit">Publicar para profissionais</button>
+                  </form>
+                )}
                 <form action={atribuirPedido} style={{ display: "flex", gap: 8 }}>
                   <input type="hidden" name="id" value={p.id} />
                   <select name="profissional_id" defaultValue={p.profissional_id ?? ""} style={{ minWidth: 180 }}>
