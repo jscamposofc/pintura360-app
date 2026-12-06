@@ -1,4 +1,5 @@
 import { inscreverProfissional } from "@/lib/actions/profissionais";
+import SeletorZona from "@/components/SeletorZona";
 
 // Formulário de inscrição de parceiro (usado na área de parceiro, com conta).
 export default function FormInscricao({ nome, telefone, email }: { nome: string; telefone: string; email: string }) {
@@ -19,16 +20,7 @@ export default function FormInscricao({ nome, telefone, email }: { nome: string;
       </div>
 
       <h3 className="conta-h3">2. Zona de atuação e especialidades</h3>
-      <div className="field-row-2">
-        <div className="field">
-          <label htmlFor="i-dist">Distrito principal *</label>
-          <select id="i-dist" name="distrito" required defaultValue="">
-            <option value="">Selecione…</option>
-            <option>Lisboa</option><option>Setúbal</option><option>Outro</option>
-          </select>
-        </div>
-        <div className="field"><label htmlFor="i-conc">Concelhos onde atua *</label><input id="i-conc" type="text" name="concelhos" placeholder="Ex: Lisboa, Oeiras, Cascais" required /></div>
-      </div>
+      <SeletorZona />
       <div className="field">
         <label>Serviços prestados *</label>
         <div className="choice-grid">
