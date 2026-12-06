@@ -2,7 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { BUCKET_FOTOS } from "@/lib/storage";
-import { atribuirPedido, atualizarEstado, guardarNotas, publicarPedido, removerAtribuicao } from "@/lib/actions/admin";
+import {
+  adicionarFotosAdmin, atribuirPedido, atualizarEstado, guardarNotas, guardarNotasParceiro,
+  publicarPedido, removerAtribuicao, removerFotoAdmin,
+} from "@/lib/actions/admin";
 import {
   ESTADOS, METODO_LABELS, ORDEM_ESTADOS, PLANO_LABELS, data, dataHora, divisoesTexto, euros,
   sugerirParceiros, telefoneWa, type Estado, type Evento, type Pedido, type Profissional,
@@ -35,11 +38,17 @@ export default async function AdminPedido({ params }: { params: Promise<{ id: st
   const aprovados = (prosData ?? []) as Profissional[];
   const eventos = (eventosData ?? []) as Evento[];
   const fotos = p.fotos ?? [];
+  const fotosAdmin = p.fotos_admin ?? [];
 
   const fotosUrls: string[] = [];
   if (fotos.length) {
     const { data: signed } = await supabase.storage.from(BUCKET_FOTOS).createSignedUrls(fotos, 60 * 60);
     (signed ?? []).forEach((s) => s.signedUrl && fotosUrls.push(s.signedUrl));
+  }
+  const fotosAdminUrls: { path: string; url: string }[] = [];
+  if (fotosAdmin.length) {
+    const { data: signed } = await supabase.storage.from(BUCKET_FOTOS).createSignedUrls(fotosAdmin, 60 * 60);
+    (signed ?? []).forEach((s, i) => s.signedUrl && fotosAdminUrls.push({ path: fotosAdmin[i], url: s.signedUrl }));
   }
 
   let atribuido: Profissional | null = aprovados.find((a) => a.id === p.profissional_id) ?? null;
@@ -140,7 +149,7 @@ export default async function AdminPedido({ params }: { params: Promise<{ id: st
           </div>
 
           <div className="adm-card">
-            <h2>Fotografias ({fotos.length})</h2>
+            <h2>Fotografias do cliente ({fotos.length})</h2>
             {fotosUrls.length ? (
               <div className="adm-photos">
                 {fotosUrls.map((u, i) => (
@@ -149,6 +158,34 @@ export default async function AdminPedido({ params }: { params: Promise<{ id: st
               </div>
             ) : (
               <p className="adm-muted">O cliente não enviou fotografias. Pode pedi-las por WhatsApp.</p>
+            )}
+          </div>
+
+          <div className="adm-card adm-form">
+            <h2>Fotografias para o parceiro ({fotosAdmin.length})</h2>
+            <p className="adm-muted" style={{ marginBottom: 10 }}>Além das fotos do cliente — por exemplo, fotos tiradas numa visita. Visíveis ao parceiro antes e depois de aceitar o trabalho.</p>
+            {fotosAdminUrls.length > 0 && (
+              <div className="adm-photos" style={{ marginBottom: 14 }}>
+                {fotosAdminUrls.map(({ path, url }, i) => (
+                  <div key={path} style={{ position: "relative" }}>
+                    <a href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt={`Fotografia extra ${i + 1} do pedido ${ref}`} /></a>
+                    {podeGerir && (
+                      <form action={removerFotoAdmin} style={{ position: "absolute", top: 4, right: 4 }}>
+                        <input type="hidden" name="id" value={p.id} />
+                        <input type="hidden" name="path" value={path} />
+                        <button type="submit" aria-label="Remover fotografia" className="adm-photo-remove">×</button>
+                      </form>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+            {podeGerir && (
+              <form action={adicionarFotosAdmin}>
+                <input type="hidden" name="id" value={p.id} />
+                <input type="file" name="fotos" accept="image/*" multiple />
+                <button type="submit" className="btn btn-outline-navy" style={{ marginTop: 10 }}>Adicionar fotografias</button>
+              </form>
             )}
           </div>
 
@@ -244,6 +281,19 @@ export default async function AdminPedido({ params }: { params: Promise<{ id: st
                   Ainda não há parceiros aprovados. <Link href="/admin/profissionais" style={{ color: "var(--orange)" }}>Ver inscrições →</Link>
                 </p>
               )
+            )}
+          </div>
+
+          <div className="adm-card adm-form">
+            <h2>Descrição para o parceiro</h2>
+            {podeGerir ? (
+              <form action={guardarNotasParceiro}>
+                <input type="hidden" name="id" value={p.id} />
+                <textarea name="notas_parceiro" defaultValue={p.notas_parceiro ?? ""} placeholder="Ex.: acesso pelo lado das traseiras, cliente prefere início de manhã. Visível ao parceiro." />
+                <button type="submit" className="btn btn-outline-navy">Guardar descrição</button>
+              </form>
+            ) : (
+              <p className="adm-muted" style={{ whiteSpace: "pre-wrap" }}>{p.notas_parceiro || "Sem descrição."}</p>
             )}
           </div>
 

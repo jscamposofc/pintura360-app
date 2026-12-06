@@ -40,10 +40,12 @@ export type Pedido = {
   email: string | null;
   notas: string | null;
   notas_admin: string | null;
+  notas_parceiro: string | null;
   plano: string | null;
   estimated_price: number | null;
   materials_included: boolean | null;
   fotos: string[] | null;
+  fotos_admin: string[] | null;
   nif: string | null;
   metodo_pagamento: string | null;
   consent_marketing: boolean;

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { exigirMembro } from "@/lib/membro";
+import { BUCKET_FOTOS } from "@/lib/storage";
 
 const ESTADOS_VALIDOS = ["novo", "contactado", "publicado", "atribuido", "pago", "concluido", "cancelado"];
 const ESTADO_TEXTO: Record<string, string> = {
@@ -96,6 +97,65 @@ export async function guardarNotas(formData: FormData) {
   const supabase = createAdminClient();
   await supabase.from("pedidos").update({ notas_admin: notas || null }).eq("id", id);
   revalidarPedido(id);
+}
+
+// Descrição do trabalho visível ao parceiro (na lista de disponíveis e no
+// trabalho atribuído) — ao contrário de notas_admin, que é só da equipa.
+export async function guardarNotasParceiro(formData: FormData) {
+  await exigirMembro("pedidos_gerir");
+  const id = Number(formData.get("id"));
+  const notas = String(formData.get("notas_parceiro") ?? "").trim().slice(0, 2000);
+  if (!id) return;
+  const supabase = createAdminClient();
+  await supabase.from("pedidos").update({ notas_parceiro: notas || null }).eq("id", id);
+  revalidarPedido(id);
+  revalidatePath("/parceiro");
+}
+
+const MAX_FOTOS_ADMIN = 12;
+
+// Fotografias que a equipa anexa (além das do cliente) para o parceiro ver
+// antes de aceitar/receber o trabalho. Ficam numa coluna à parte para nunca
+// se perderem se as fotos do cliente forem recalculadas.
+export async function adicionarFotosAdmin(formData: FormData) {
+  const m = await exigirMembro("pedidos_gerir");
+  const id = Number(formData.get("id"));
+  const ficheiros = formData.getAll("fotos").filter((f): f is File => f instanceof File && f.size > 0);
+  if (!id || !ficheiros.length) return;
+
+  const supabase = createAdminClient();
+  const { data: pedido } = await supabase.from("pedidos").select("fotos_admin").eq("id", id).single();
+  if (!pedido) return;
+  const existentes: string[] = pedido.fotos_admin ?? [];
+
+  const novos: string[] = [];
+  for (const ficheiro of ficheiros.slice(0, MAX_FOTOS_ADMIN - existentes.length)) {
+    const ext = (ficheiro.name.split(".").pop() || "jpg").toLowerCase().slice(0, 5);
+    const path = `pedido_${id}/admin_${Date.now()}_${novos.length}.${ext}`;
+    const { error } = await supabase.storage.from(BUCKET_FOTOS).upload(path, ficheiro, { contentType: ficheiro.type || "image/jpeg" });
+    if (!error) novos.push(path);
+  }
+  if (novos.length) {
+    await supabase.from("pedidos").update({ fotos_admin: [...existentes, ...novos] }).eq("id", id);
+    await registarEvento(id, "fotos", `${novos.length} fotografia(s) adicionada(s) para o parceiro`, m.nome);
+  }
+  revalidarPedido(id);
+  revalidatePath("/parceiro");
+}
+
+export async function removerFotoAdmin(formData: FormData) {
+  await exigirMembro("pedidos_gerir");
+  const id = Number(formData.get("id"));
+  const path = String(formData.get("path") ?? "");
+  if (!id || !path) return;
+  const supabase = createAdminClient();
+  const { data: pedido } = await supabase.from("pedidos").select("fotos_admin").eq("id", id).single();
+  if (!pedido) return;
+  const restantes = (pedido.fotos_admin ?? []).filter((p: string) => p !== path);
+  await supabase.storage.from(BUCKET_FOTOS).remove([path]);
+  await supabase.from("pedidos").update({ fotos_admin: restantes }).eq("id", id);
+  revalidarPedido(id);
+  revalidatePath("/parceiro");
 }
 
 // ---------- Profissionais ----------

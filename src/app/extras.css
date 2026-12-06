@@ -191,6 +191,7 @@ main .container{ max-width:var(--maxw); }
 .conta-dl span{ display:block; font-size:11px; color:var(--muted); }
 .conta-dl strong{ font-size:13px; color:var(--navy); font-weight:600; }
 @media (max-width:700px){ .conta-dl{ grid-template-columns:1fr 1fr; } }
+.conta-nota-parceiro{ background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:13px; line-height:1.5; margin-top:14px; white-space:pre-wrap; }
 .conta-fotos{ display:grid; grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:8px; margin-top:16px; }
 .conta-fotos a{ aspect-ratio:1; border-radius:8px; overflow:hidden; border:1px solid var(--line); }
 .conta-fotos img{ width:100%; height:100%; object-fit:cover; }

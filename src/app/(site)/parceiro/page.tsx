@@ -27,12 +27,14 @@ type Trabalho = {
   prazo: string | null; data_preferencial: string | null; morada: string | null; andar: string | null;
   elevador: string | null; codigo_postal: string | null; concelho: string; nome: string; telefone: string;
   plano: string | null; materials_included: boolean | null; status: string; fotos: string[] | null;
+  fotos_admin: string[] | null; notas_parceiro: string | null;
 };
 
 type Disponivel = {
   id: number; created_at: string; referencia: string | null; servico: string; area_faturavel: number | null;
   estado_superficie: string | null; prazo: string | null; distrito: string | null; concelho: string;
   plano: string | null; materials_included: boolean | null; estimated_price: number | null;
+  fotos: string[] | null; fotos_admin: string[] | null; notas_parceiro: string | null;
 };
 
 const fmt = new Intl.DateTimeFormat("pt-PT", { timeZone: "Europe/Lisbon", day: "2-digit", month: "short", year: "numeric" });
@@ -60,7 +62,7 @@ export default async function AreaParceiro({
   if (pro?.status === "aprovado") {
     const { data } = await supabase
       .from("pedidos")
-      .select("id, created_at, referencia, servico, area_faturavel, divisoes_detalhe, estado_superficie, ocupacao, prazo, data_preferencial, morada, andar, elevador, codigo_postal, concelho, nome, telefone, plano, materials_included, status, fotos")
+      .select("id, created_at, referencia, servico, area_faturavel, divisoes_detalhe, estado_superficie, ocupacao, prazo, data_preferencial, morada, andar, elevador, codigo_postal, concelho, nome, telefone, plano, materials_included, status, fotos, fotos_admin, notas_parceiro")
       .eq("profissional_id", pro.id)
       .in("status", ["atribuido", "pago", "concluido"])
       .order("created_at", { ascending: false });
@@ -68,13 +70,13 @@ export default async function AreaParceiro({
 
     const { data: publicados } = await supabase
       .from("pedidos")
-      .select("id, created_at, referencia, servico, area_faturavel, estado_superficie, prazo, distrito, concelho, plano, materials_included, estimated_price")
+      .select("id, created_at, referencia, servico, area_faturavel, estado_superficie, prazo, distrito, concelho, plano, materials_included, estimated_price, fotos, fotos_admin, notas_parceiro")
       .eq("status", "publicado")
       .order("created_at", { ascending: false });
     disponiveis = ((publicados ?? []) as Disponivel[]).filter(
       (p) => p.distrito === pro.distrito || pro.concelhos.includes(p.concelho)
     );
-    const todas = trabalhos.flatMap((t) => t.fotos ?? []);
+    const todas = [...trabalhos, ...disponiveis].flatMap((t) => [...(t.fotos ?? []), ...(t.fotos_admin ?? [])]);
     if (todas.length) {
       const { data: signed } = await supabase.storage.from(BUCKET_FOTOS).createSignedUrls(todas, 60 * 60);
       (signed ?? []).forEach((s) => {
@@ -153,7 +155,9 @@ export default async function AreaParceiro({
               </div>
             ) : (
               <div className="conta-pedidos">
-                {disponiveis.map((d) => (
+                {disponiveis.map((d) => {
+                  const fotos = fotosPorPedido.get(d.id) ?? [];
+                  return (
                   <div className="conta-pedido" key={d.id}>
                     <div className="conta-pedido-top">
                       <div>
@@ -173,8 +177,15 @@ export default async function AreaParceiro({
                       <div><span>Prazo</span><strong>{d.prazo ?? "—"}</strong></div>
                       {d.estimated_price != null && <div><span>Estimativa</span><strong>{euros(d.estimated_price)}</strong></div>}
                     </div>
+                    {d.notas_parceiro && <p className="conta-nota-parceiro">{d.notas_parceiro}</p>}
+                    {fotos.length > 0 && (
+                      <div className="conta-fotos">
+                        {fotos.map((u, i) => <a key={u} href={u} target="_blank" rel="noopener noreferrer"><img src={u} alt={`Fotografia ${i + 1}`} /></a>)}
+                      </div>
+                    )}
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
 
@@ -211,6 +222,7 @@ export default async function AreaParceiro({
                         <div><span>Elevador</span><strong>{t.elevador ?? "—"}</strong></div>
                         <div><span>Cliente</span><strong>{t.nome} · {t.telefone}</strong></div>
                       </div>
+                      {t.notas_parceiro && <p className="conta-nota-parceiro">{t.notas_parceiro}</p>}
                       {fotos.length > 0 && (
                         <div className="conta-fotos">
                           {fotos.map((u, i) => <a key={u} href={u} target="_blank" rel="noopener noreferrer"><img src={u} alt={`Fotografia ${i + 1}`} /></a>)}
