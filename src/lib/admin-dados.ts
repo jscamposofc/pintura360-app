@@ -95,8 +95,8 @@ export const euros = (v: number | null | undefined) =>
   v == null ? "—" : new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(v);
 
 // Percentagem do valor pago pelo cliente que fica para o parceiro — o parceiro
-// nunca vê o valor do cliente, só isto. O resto é margem da Pintura360.
-export const COMISSAO_PARCEIRO = 0.7;
+// nunca vê o valor do cliente, só isto. O resto (40%) é margem da Pintura360.
+export const COMISSAO_PARCEIRO = 0.6;
 export const valorParceiro = (precoCliente: number | null | undefined) =>
   precoCliente == null ? null : Math.round(precoCliente * COMISSAO_PARCEIRO);
 
