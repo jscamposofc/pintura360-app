@@ -94,6 +94,12 @@ export const dataHora = (iso: string) => fmtDataHora.format(new Date(iso));
 export const euros = (v: number | null | undefined) =>
   v == null ? "—" : new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(v);
 
+// Percentagem do valor pago pelo cliente que fica para o parceiro — o parceiro
+// nunca vê o valor do cliente, só isto. O resto é margem da Pintura360.
+export const COMISSAO_PARCEIRO = 0.7;
+export const valorParceiro = (precoCliente: number | null | undefined) =>
+  precoCliente == null ? null : Math.round(precoCliente * COMISSAO_PARCEIRO);
+
 export function divisoesTexto(d: Record<string, number> | null): string {
   const e = Object.entries(d ?? {}).filter(([, v]) => v > 0);
   return e.length ? e.map(([k, v]) => `${v} ${DIVISAO_LABELS[k] ?? k}`).join(" · ") : "Não indicadas";

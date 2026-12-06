@@ -5,7 +5,7 @@ import { BUCKET_FOTOS } from "@/lib/storage";
 import { getSessao, destinoDe } from "@/lib/conta";
 import { sair } from "@/lib/actions/contas";
 import { aceitarPedido } from "@/lib/actions/parceiro-pedidos";
-import { euros } from "@/lib/admin-dados";
+import { euros, valorParceiro } from "@/lib/admin-dados";
 import FormInscricao from "@/components/FormInscricao";
 
 export const metadata = { title: "Área de parceiro — Pintura360" };
@@ -27,7 +27,7 @@ type Trabalho = {
   prazo: string | null; data_preferencial: string | null; morada: string | null; andar: string | null;
   elevador: string | null; codigo_postal: string | null; concelho: string; nome: string; telefone: string;
   plano: string | null; materials_included: boolean | null; status: string; fotos: string[] | null;
-  fotos_admin: string[] | null; notas_parceiro: string | null;
+  fotos_admin: string[] | null; notas_parceiro: string | null; estimated_price: number | null;
 };
 
 type Disponivel = {
@@ -62,7 +62,7 @@ export default async function AreaParceiro({
   if (pro?.status === "aprovado") {
     const { data } = await supabase
       .from("pedidos")
-      .select("id, created_at, referencia, servico, area_faturavel, divisoes_detalhe, estado_superficie, ocupacao, prazo, data_preferencial, morada, andar, elevador, codigo_postal, concelho, nome, telefone, plano, materials_included, status, fotos, fotos_admin, notas_parceiro")
+      .select("id, created_at, referencia, servico, area_faturavel, divisoes_detalhe, estado_superficie, ocupacao, prazo, data_preferencial, morada, andar, elevador, codigo_postal, concelho, nome, telefone, plano, materials_included, status, fotos, fotos_admin, notas_parceiro, estimated_price")
       .eq("profissional_id", pro.id)
       .in("status", ["atribuido", "pago", "concluido"])
       .order("created_at", { ascending: false });
@@ -175,7 +175,7 @@ export default async function AreaParceiro({
                       <div><span>Materiais</span><strong>{d.materials_included ? "Fornecidos pela Pintura360" : "Fornecidos pelo cliente"}</strong></div>
                       <div><span>Superfícies</span><strong>{d.estado_superficie ?? "—"}</strong></div>
                       <div><span>Prazo</span><strong>{d.prazo ?? "—"}</strong></div>
-                      {d.estimated_price != null && <div><span>Estimativa</span><strong>{euros(d.estimated_price)}</strong></div>}
+                      {d.estimated_price != null && <div><span>Vai receber</span><strong>{euros(valorParceiro(d.estimated_price))}</strong></div>}
                     </div>
                     {d.notas_parceiro && <p className="conta-nota-parceiro">{d.notas_parceiro}</p>}
                     {fotos.length > 0 && (
@@ -221,6 +221,7 @@ export default async function AreaParceiro({
                         <div><span>Morada</span><strong>{local || "—"}</strong></div>
                         <div><span>Elevador</span><strong>{t.elevador ?? "—"}</strong></div>
                         <div><span>Cliente</span><strong>{t.nome} · {t.telefone}</strong></div>
+                        {t.estimated_price != null && <div><span>Vai receber</span><strong>{euros(valorParceiro(t.estimated_price))}</strong></div>}
                       </div>
                       {t.notas_parceiro && <p className="conta-nota-parceiro">{t.notas_parceiro}</p>}
                       {fotos.length > 0 && (

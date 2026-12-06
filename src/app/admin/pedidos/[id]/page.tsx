@@ -8,7 +8,7 @@ import {
 } from "@/lib/actions/admin";
 import {
   ESTADOS, METODO_LABELS, ORDEM_ESTADOS, PLANO_LABELS, data, dataHora, divisoesTexto, euros,
-  sugerirParceiros, telefoneWa, type Estado, type Evento, type Pedido, type Profissional,
+  sugerirParceiros, telefoneWa, valorParceiro, type Estado, type Evento, type Pedido, type Profissional,
 } from "@/lib/admin-dados";
 import { exigirMembro, pode } from "@/lib/membro";
 
@@ -78,6 +78,7 @@ export default async function AdminPedido({ params }: { params: Promise<{ id: st
         `Prazo: ${p.prazo ?? "—"}${p.data_preferencial ? ` (data preferida ${data(p.data_preferencial)})` : ""}`,
         `Local: ${localCompleto || "—"}${p.elevador ? ` · Elevador: ${p.elevador}` : ""}`,
         `Cliente: ${p.nome} · ${p.telefone}`,
+        `Vai receber: ${euros(valorParceiro(p.estimated_price))}`,
       ].join("\n")
     : "";
 
