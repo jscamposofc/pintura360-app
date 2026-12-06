@@ -21,7 +21,7 @@ são **sem voz**. Ver as colunas "Data" e "Formato" do registo.
   A voz prevista passa para o vídeo com voz seguinte.
 
 ## Formato (único, decidido a 05/12/2026: "vamos manter todos assim")
-**Todos os vídeos usam o layout do Reel de venda** — modelos: `src/quanto-custa/` e `src/o-que-e/`.
+**Todos os vídeos usam o layout do Reel de venda** — modelos: `src/quanto-custa/` e `src/o-que-e/` (com voz) e `src/recrutar-pintores/` (sem voz).
 ~25–35 s, fundo azul-marinho com laranja, **gancho em letras gigantes no 1.º segundo**, telemóvel com o
 **site real** (página inicial, calculadora, pedido de orçamento, inscrição de profissionais) capturado do site local,
 cartões brancos animados (mapa de atribuição, confirmação, contactos, avaliação…), *pills* com os pontos-chave,
@@ -73,7 +73,7 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 - [ ] Quando pintar o exterior (tempo, temperatura, humidade)
 - [ ] Cores para divisões pequenas
 ### Profissionais — recrutamento (com ecrãs da página "Trabalhe Connosco")
-- [ ] Pintor? Receba pedidos na sua zona sem concorrer por leads
+- [x] Pintor? Receba pedidos na sua zona sem concorrer por leads
 - [ ] Inscrição grátis e verificação em até 48 h
 - [ ] Como recebe um pedido (cliente já com área, prazo e estimativa)
 - [ ] Avaliações: a sua reputação na plataforma
@@ -84,5 +84,6 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 |---|---|---|---|---|---|---|---|
 | 1 | 2026-12-05 | clientes | Reel, com voz | homem (Paulo Silva) | Quanto custa, afinal, pintar a sua casa? | src/quanto-custa | ~920 (voz, 2 variações) |
 | 2 | 2026-12-05 | clientes | Reel, com voz (pedido do utilizador) | mulher (Clara) | O que é a Pintura360 | src/o-que-e | ~950 (voz, 2 variações) |
+| 3 | 2026-12-06 | profissionais | Reel, sem voz | — | É pintor? Receba pedidos na sua zona | src/recrutar-pintores | 0 |
 
 (Teste de estilo, fora da contagem: whiteboard "Como medir os m²", voz Clara, ~1 480 créditos — `src/medir-m2`.)
