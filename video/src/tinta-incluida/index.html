@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><title>Pintura360 — tinta incluída</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0B1F3D}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Inter,sans-serif;color:#fff;
+  background:radial-gradient(900px 700px at 15% 12%,rgba(245,130,31,.28),transparent 70%),radial-gradient(800px 800px at 95% 85%,rgba(245,130,31,.18),transparent 70%),linear-gradient(170deg,#0F2747 0%,#0B1F3D 55%,#081730 100%)}
+.abs{position:absolute}
+.or{color:#F5821F}
+.hook{left:60px;right:60px;top:430px;text-align:center;font-weight:900;font-size:118px;line-height:1.02;letter-spacing:-.035em}
+.hook span{display:inline-block}
+.hook2{left:60px;right:60px;top:760px;text-align:center;font-weight:900;font-size:84px;line-height:1.08;letter-spacing:-.03em;color:#F5821F}
+.qm{font-weight:900;color:rgba(245,130,31,.35);font-size:200px}
+.phone{left:280px;top:330px;width:520px;height:1060px;border-radius:72px;background:#05101F;padding:15px;box-shadow:0 60px 120px -30px rgba(0,0,0,.7),0 0 0 3px #23395C inset}
+.screen{position:relative;width:100%;height:100%;border-radius:58px;overflow:hidden;background:#fff}
+.notch{position:absolute;left:50%;top:12px;width:140px;height:32px;border-radius:20px;background:#05101F;transform:translateX(-50%);z-index:4}
+.scr{position:absolute;left:0;top:44px;width:490px}
+.screen{padding-top:0}
+.calcwrap{position:absolute;left:0;right:0;top:0;bottom:0;background:#F7F8FA;padding-top:40px}
+.calcwrap img{position:absolute;left:0;top:40px;width:490px}
+.pill{display:inline-flex;align-items:center;gap:14px;background:#fff;color:#0B1F3D;font-weight:800;font-size:40px;padding:18px 30px;border-radius:999px;box-shadow:0 20px 40px -18px rgba(0,0,0,.55);white-space:nowrap}
+.pill.or{background:#F5821F;color:#fff}
+.center{left:0;width:1080px;text-align:center}
+.card{background:#fff;color:#0B1F3D;border-radius:36px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
+.ring{display:flex;align-items:center;justify-content:center;border-radius:50%}
+#cap{position:absolute;left:60px;right:60px;top:1460px;text-align:center;font-weight:900;font-size:68px;line-height:1.1;letter-spacing:-.02em;text-shadow:0 6px 24px rgba(0,0,0,.45)}
+#cap .w{display:inline-block}
+#cap .w{opacity:.55}#cap .w.on{opacity:1}#cap .w.now{color:#F5821F;opacity:1}
+.big{font-weight:900;letter-spacing:-.03em;white-space:nowrap}
+</style></head>
+<body><div id="stage"></div>
+<script src="pos.js"></script>
+<script>
+// Vídeo sem voz: as frases em texto grande fazem o papel da narração.
+const TOTAL = 24.5;
+const stage = document.getElementById('stage');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const k = (t, a, b) => clamp((t - a) / (b - a));
+const oc = (p) => 1 - Math.pow(1 - p, 3);
+const ob = (p) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+const el = (cls, html = '', parent = stage, style = {}) => { const n = document.createElement('div'); n.className = cls; n.innerHTML = html; Object.assign(n.style, style); parent.append(n); return n; };
+const pop = (n, t, at, o = {}) => { const p0 = k(t, at, at + (o.dur || .45)); const p = ob(p0); n.style.opacity = clamp(p0 * 1.8); n.style.transform = `translate(${(o.x || 0) * (1 - p)}px,${(o.y ?? 50) * (1 - p)}px) scale(${o.s != null ? o.s + (1 - o.s) * p : 1})`; return p0; };
+const fade = (n, t, at, d = .3) => { const p = k(t, at, at + d); if (p > 0) n.style.opacity = Math.min(+n.style.opacity, 1 - p); return p; };
+const show = (n, on) => (n.style.display = on ? 'block' : 'none');
+const POS = window.POSDATA, SC = 490 / 350, SCROLL = 470;
+const S = { hook: 0, phone: 3.2, tap: 7.6, conta: 11.6, quando: 16.0, fim: 20.4 };
+
+// 1. Gancho
+const can = el('abs center', '<div style="font-size:170px;line-height:1">🎨</div>', stage, { top: '260px' });
+const hook = el('abs hook', '<span>Com</span> <span>ou</span> <span>sem</span><br><span class="or">tinta</span> <span class="or">incluída?</span>', stage, { top: '480px', fontSize: '120px' });
+const hw = [...hook.querySelectorAll('span')];
+const hook2 = el('abs hook2', 'Quanto muda o preço?', stage, { top: '800px', color: '#fff' });
+
+// 2–3. Telemóvel com a calculadora real
+const logoTop = el('abs center', '<img src="../../assets/logo.png" style="width:540px;filter:brightness(0) invert(1)">', stage, { top: '150px' });
+const phone = el('abs phone');
+const screen = el('screen', '', phone);
+el('notch', '', screen);
+const view = el('abs', '', screen, { left: 0, top: '44px', right: 0, bottom: 0, overflow: 'hidden', background: '#F7F8FA' });
+const mk = (src) => { const i = Object.assign(document.createElement('img'), { src, className: 'scr' }); i.style.top = -SCROLL + 'px'; view.append(i); return i; };
+const imCom = mk('cap/com.png'), imSem = mk('cap/sem.png');
+const ring = el('abs', '', view, { border: '6px solid #F5821F', borderRadius: '16px' });
+const ring2 = el('abs', '', view, { border: '6px solid #F5821F', borderRadius: '16px' });
+const tap = el('abs', '', view, { width: '90px', height: '90px', borderRadius: '50%', background: 'rgba(245,130,31,.35)', border: '4px solid #F5821F' });
+const pCom = el('abs center', '<div class="pill or" style="font-size:46px">🎨 Com tinta: 572 €</div>', stage, { top: '1200px' });
+const pSem = el('abs center', '<div class="pill" style="font-size:46px">🧑‍🔧 Só mão de obra: 440 €</div>', stage, { top: '1200px' });
+const disc = el('abs center', '<div style="font-size:26px;color:#B9C3DA;font-weight:600">Valores indicativos · 80 m² · interior · plano Essencial</div>', stage, { top: '1402px' });
+
+// 4. A conta
+const conta = el('abs card', '', stage, { left: '90px', top: '420px', width: '900px', padding: '50px' });
+conta.innerHTML = `<div style="font-size:40px;font-weight:800;color:#62708A">80 m² · interior · Essencial</div>
+<div style="display:flex;height:120px;border-radius:22px;overflow:hidden;margin-top:30px"><div id="bL" style="width:0;background:#0B1F3D;color:#fff;font-weight:900;font-size:40px;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">Mão de obra 440 €</div><div id="bM" style="width:0;background:#F5821F;color:#fff;font-weight:900;font-size:36px;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">+132 €</div></div>
+<div style="display:flex;justify-content:space-between;margin-top:22px;font-size:34px;font-weight:700"><span id="lM" style="color:#E8740F">+30 % tintas e consumíveis</span><span id="lT">= <b style="font-size:60px">572 €</b></span></div>`;
+const bL = conta.querySelector('#bL'), bM = conta.querySelector('#bM'), lM = conta.querySelector('#lM'), lT = conta.querySelector('#lT');
+
+// 5. Quando escolher
+const c1 = el('abs card', '<div style="padding:40px 46px"><div style="font-size:54px;font-weight:900">🎨 Com tinta incluída</div><div style="font-size:36px;font-weight:600;color:#62708A;margin-top:10px">O profissional leva as tintas e os consumíveis.</div></div>', stage, { left: '90px', top: '420px', width: '900px' });
+const c2 = el('abs card', '<div style="padding:40px 46px"><div style="font-size:54px;font-weight:900">🛒 Sem tinta</div><div style="font-size:36px;font-weight:600;color:#62708A;margin-top:10px">Compra as tintas e paga só a mão de obra.</div></div>', stage, { left: '90px', top: '760px', width: '900px' });
+
+// 6. Fim
+const endLogo = el('abs center', '<img src="../../assets/logo.png" style="width:640px;filter:brightness(0) invert(1)">', stage, { top: '380px' });
+const endT1 = el('abs center big', 'Faça a sua conta', stage, { top: '640px', fontSize: '96px' });
+const endT2 = el('abs center', '<div style="font-size:44px;font-weight:700;color:#B9C3DA">Com ou sem tinta · em segundos</div>', stage, { top: '780px' });
+const endCta = el('abs center', '<div class="pill or" style="font-size:64px;padding:28px 54px">👆 Link na bio</div>', stage, { top: '920px' });
+const endUrl = el('abs center', '<div style="font-size:46px;font-weight:800;color:#B9C3DA">pintura360.pt</div>', stage, { top: '1110px' });
+
+// Frases grandes (no lugar da narração)
+const cap = el('', '', stage); cap.id = 'cap';
+const HEAD = [[S.phone + .2, 'Com tinta <span class="or">incluída…</span>'], [S.tap, 'Sem tinta: <span class="or">só a mão de obra.</span>'], [S.conta, 'A diferença é de <span class="or">30 %.</span>'], [S.quando, 'Escolha o que lhe dá <span class="or">mais jeito.</span>'], [S.fim, '']];
+function heading(T) {
+  let cur = null; for (const h of HEAD) if (T >= h[0]) cur = h;
+  if (!cur || !cur[1]) { cap.innerHTML = ''; return; }
+  const tmp = document.createElement('div'); tmp.innerHTML = cur[1];
+  let i = 0; const parts = [];
+  tmp.childNodes.forEach((nd) => { const cls = nd.nodeType === 1 ? 'or' : ''; nd.textContent.split(/(\s+)/).forEach((w) => { if (!w.trim()) { parts.push(' '); return; } const p = k(T, cur[0] + i * .07, cur[0] + i * .07 + .25); i++; parts.push(`<span class="w ${cls}" style="opacity:${p};transform:translateY(${(1 - oc(p)) * 30}px)">${w}</span>`); }); });
+  cap.innerHTML = parts.join('');
+}
+const boxOf = (r, pad = 10) => ({ left: r.x * SC - pad + 'px', top: r.y * SC - SCROLL - pad + 'px', width: r.w * SC + 2 * pad + 'px', height: r.h * SC + 2 * pad + 'px' });
+
+window.TOTAL = TOTAL;
+window.renderAt = (T) => {
+  // 1
+  [can, hook, hook2].forEach((n) => show(n, T < S.phone + .3));
+  pop(can, T, .05, { y: 0, s: .3 }); can.firstChild.style.transform = `rotate(${Math.sin(T * 4) * 8}deg)`;
+  hw.forEach((s, i) => pop(s, T, .25 + i * .22, { y: 70, s: .6, dur: .35 }));
+  pop(hook2, T, 1.6, { y: 40 }); [can, hook, hook2].forEach((n) => fade(n, T, S.phone - .2, .25));
+  // 2–3 telemóvel
+  const pOut = S.conta - .2;
+  show(phone, T > S.phone - .01 && T < pOut + .6); show(logoTop, T > S.phone - .01 && T < pOut + .5);
+  const ph = oc(k(T, S.phone, S.phone + .6)), px = oc(k(T, pOut, pOut + .5));
+  phone.style.transform = `translateY(${(1 - ph) * 1500 + px * 1500}px)`; logoTop.style.opacity = ph * (1 - px);
+  const tSw = S.tap + .35;
+  show(imCom, T < tSw); show(imSem, T >= tSw);
+  show(ring, T > S.phone + .7 && T < pOut); Object.assign(ring.style, boxOf(T < tSw ? POS.fornece : POS.euforneco));
+  show(ring2, T > S.phone + 1.4 && T < pOut); Object.assign(ring2.style, boxOf({ x: POS.tiers.x, y: POS.tiers.y, w: POS.tiers.w, h: 141 }, 8));
+  const tp = k(T, S.tap, S.tap + .7);
+  show(tap, T > S.tap && T < S.tap + .7);
+  Object.assign(tap.style, { left: (POS.euforneco.x + POS.euforneco.w / 2) * SC - 45 + 'px', top: (POS.euforneco.y + POS.euforneco.h / 2) * SC - SCROLL - 45 + 'px', transform: `scale(${1 + tp * .6})`, opacity: 1 - tp });
+  show(pCom, T > S.phone + 1.2 && T < S.tap + .3); pop(pCom, T, S.phone + 1.3, { y: 40 }); fade(pCom, T, S.tap, .25);
+  show(pSem, T > tSw && T < pOut + .3); pop(pSem, T, tSw + .3, { y: 40 }); fade(pSem, T, pOut);
+  show(disc, T > S.phone + 1.2 && T < pOut + .3); pop(disc, T, S.phone + 1.5, { y: 20 }); fade(disc, T, pOut);
+  // 4 conta
+  show(conta, T > S.conta - .01 && T < S.quando + .3); pop(conta, T, S.conta, { y: 80, s: .9 }); fade(conta, T, S.quando - .2);
+  const W0 = 800, wL = W0 / 1.3;
+  bL.style.width = wL * oc(k(T, S.conta + .4, S.conta + 1.1)) + 'px';
+  bM.style.width = (W0 - wL) * oc(k(T, S.conta + 1.6, S.conta + 2.2)) + 'px';
+  lM.style.opacity = k(T, S.conta + 1.8, S.conta + 2.2); lT.style.opacity = k(T, S.conta + 2.6, S.conta + 3.0);
+  // 5 quando
+  [c1, c2].forEach((n, i) => { show(n, T > S.quando + i * .9 - .01 && T < S.fim + .3); pop(n, T, S.quando + .2 + i * .9, { x: i ? 250 : -250, y: 0 }); fade(n, T, S.fim - .2, .25); });
+  // 6 fim
+  [endLogo, endT1, endT2, endCta, endUrl].forEach((n, i) => { show(n, T > S.fim - .01); pop(n, T, S.fim + [0, .3, .6, 1.1, 1.5][i], { y: 50, s: .85 }); });
+  if (T > S.fim + 1.8) endCta.firstChild.style.transform = `scale(${1 + Math.max(0, Math.sin((T - S.fim) * 5)) * .05})`;
+  heading(T);
+};
+const ready = () => Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => (i.onload = i.onerror = r))));
+Promise.all([document.fonts.ready, ready()]).then(() => { window.renderAt(0); window.READY = true; });
+</script></body></html>

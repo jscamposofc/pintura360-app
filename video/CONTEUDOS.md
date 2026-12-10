@@ -57,7 +57,7 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 - [x] Quanto custa, afinal, pintar a sua casa? (calculadora, 80 m²)
 - [x] O que é a Pintura360 (como funciona, do pedido à avaliação)
 - [x] Interior ou exterior: porque é que o exterior custa mais
-- [ ] Com ou sem tinta incluída: a diferença de 30 %
+- [x] Com ou sem tinta incluída: a diferença de 30 %
 - [ ] Trabalhos pequenos: preço fixo até 20 m²
 - [ ] Os 3 planos: Essencial, Recomendado e Premium
 - [ ] Pedido de orçamento em 2 minutos (o formulário passo a passo)
@@ -86,5 +86,6 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 | 2 | 2026-12-05 | clientes | Reel, com voz (pedido do utilizador) | mulher (Clara) | O que é a Pintura360 | src/o-que-e | ~950 (voz, 2 variações) |
 | 3 | 2026-12-06 | profissionais | Reel, sem voz | — | É pintor? Receba pedidos na sua zona | src/recrutar-pintores | 0 |
 | 4 | 2026-12-08 | clientes | Reel, com voz | homem (Paulo Silva) | Interior ou exterior: porque é que o exterior custa mais | src/exterior-vs-interior | ~1 060 (voz, 2 variações) |
+| 5 | 2026-12-10 | clientes | Reel, sem voz | — | Com ou sem tinta incluída: a diferença de 30 % | src/tinta-incluida | 0 |
 
 (Teste de estilo, fora da contagem: whiteboard "Como medir os m²", voz Clara, ~1 480 créditos — `src/medir-m2`.)
