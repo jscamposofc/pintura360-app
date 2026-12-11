@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Pop;src:url(node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2);font-weight:800}
+@font-face{font-family:Pop;src:url(node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2);font-weight:700}
+*{margin:0;padding:0}body{background:#ccc}
+.tile{width:1080px;height:1080px;position:relative;overflow:hidden;display:none}
+.tile svg{position:absolute;inset:0}
+</style></head><body>
+<script>
+// Arco "360°" afinado: começa fino (cor A) no topo e engrossa até ao fim (cor B) em baixo, como no logótipo.
+function arc(cx, cy, r, a0, a1, w0, w1, c0, c1, n = 60) {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const t0 = i / n, t1 = (i + 1) / n;
+    const A0 = (a0 + (a1 - a0) * t0) * Math.PI / 180, A1 = (a0 + (a1 - a0) * t1 + (i < n - 1 ? 1.2 : 0)) * Math.PI / 180;
+    const w = w0 + (w1 - w0) * Math.pow(t0, 1.4);
+    const col = t0 < .38 ? c0 : c1;
+    s += `<path d="M${cx + r * Math.cos(A0)} ${cy + r * Math.sin(A0)} A${r} ${r} 0 0 1 ${cx + r * Math.cos(A1)} ${cy + r * Math.sin(A1)}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="${i === 0 || i === n - 1 ? 'round' : 'butt'}"/>`;
+  }
+  return s;
+}
+const V = {
+  A: { bg: '#0B1F3D', num: '#FFFFFF', top: '#FFFFFF', c0: '#FFFFFF', c1: '#F5821F', sub: '#F5821F' },
+  B: { bg: '#FFFFFF', num: '#F5821F', top: '#0B1F3D', c0: '#0B1F3D', c1: '#F5821F', sub: '#0B1F3D' },
+  C: { bg: '#F5821F', num: '#FFFFFF', top: '#0B1F3D', c0: '#0B1F3D', c1: '#FFFFFF', sub: '#0B1F3D' },
+};
+for (const [id, v] of Object.entries(V)) {
+  const d = document.createElement('div'); d.className = 'tile'; d.id = id; d.style.background = v.bg;
+  d.innerHTML = `<svg viewBox="0 0 1080 1080">
+    ${arc(540, 560, 345, -120, 145, 16, 74, v.c0, v.c1)}
+    <text x="540" y="470" text-anchor="middle" font-family="Pop" font-weight="700" font-size="92" letter-spacing="10" fill="${v.top}">PINTURA</text>
+    <text x="528" y="720" text-anchor="middle" font-family="Pop" font-weight="800" font-size="300" letter-spacing="-6" fill="${v.num}">360</text>
+  </svg>`;
+  document.body.append(d);
+}
+document.fonts.ready.then(() => (window.READY = true));
+</script></body></html>
