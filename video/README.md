@@ -36,4 +36,5 @@ ffmpeg -y -i out/<tema>-silent.mp4 -i src/<tema>/voz.mp3 -i assets/music.mp3 -i 
 | É pintor? Receba pedidos na sua zona | Reel sem voz (recrutamento) | `out/pintura360-recrutar-pintores.mp4` |
 | Interior ou exterior: porque é que o exterior custa mais | Reel, voz Paulo | `out/pintura360-exterior-vs-interior.mp4` |
 | Com ou sem tinta incluída | Reel sem voz | `out/pintura360-tinta-incluida.mp4` |
+| Anúncio de conversão (promovido, fora da rotação) | Reel, voz Paulo | `out/pintura360-anuncio-conversao.mp4` |
 | Como medir os m² de uma divisão (teste, fora da rotação) | whiteboard, voz Clara | `out/pintura360-whiteboard-medir-m2.mp4` |
