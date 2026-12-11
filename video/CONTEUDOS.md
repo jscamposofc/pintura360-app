@@ -9,27 +9,28 @@ escreve a legenda → regista aqui → envia ao utilizador para aprovar.
 Em cada dezena de vídeos do registo, os n.º terminados em **3, 6 e 9** são de **recrutamento de pintores**;
 os restantes são para **clientes**.
 
-## Voz (só 1 vídeo com voz por semana)
-Semana de segunda a domingo, hora de Lisboa. O primeiro vídeo da tarefa em cada semana é **com voz**; os outros
-são **sem voz**. Ver as colunas "Data" e "Formato" do registo.
-- A voz **alterna** entre homem e mulher de um vídeo com voz para o seguinte (coluna "Voz"):
+## Voz (todos os vídeos com voz — regra do utilizador de 11/12/2026: "Utilize apenas o segundo modelo")
+Todos os vídeos são **com voz**, como o modelo "Quanto custa" (`src/quanto-custa/`). Já não há vídeos sem voz.
+- A voz **alterna** entre homem e mulher de um vídeo para o seguinte (coluna "Voz" do registo):
   - Homem: **European Portuguese Paulo Silva** (`FfDQWz2XO4Zsxl1uwh0e`)
   - Mulher: **Clara — Clear and Dynamic** (`Fcg9ByV62Oba8WIA7k11`)
-- ElevenLabs: modelo `eleven_v4`, definições por omissão, usar a primeira variação. O resultado traz os tempos de
-  cada palavra (`words`): guardá-los em `src/<tema>/words.js` para legendas e sincronização.
+- ElevenLabs: modelo `eleven_v4`, definições por omissão, usar a primeira variação, uma só geração por vídeo
+  (~900–1 100 créditos). O resultado traz os tempos de cada palavra: guardá-los em `src/<tema>/words.js`.
 - Se a voz falhar (sem créditos, voz indisponível), não inventar: fazer o vídeo sem voz e dizer porquê.
-  A voz prevista passa para o vídeo com voz seguinte.
+  A voz prevista passa para o vídeo seguinte.
+(Até 10/12/2026 a regra era 1 vídeo com voz por semana; os n.º 3 e 5 saíram sem voz.)
 
-## Formato (único, decidido a 05/12/2026: "vamos manter todos assim")
-**Todos os vídeos usam o layout do Reel de venda** — modelos: `src/quanto-custa/` e `src/o-que-e/` (com voz) e `src/recrutar-pintores/` (sem voz).
+## Formato (único: o modelo "Quanto custa" — `src/quanto-custa/`)
+Todos os vídeos seguem **o modelo do Reel "Quanto custa, afinal, pintar a sua casa?"**:
 ~25–35 s, fundo azul-marinho com laranja, **gancho em letras gigantes no 1.º segundo**, telemóvel com o
-**site real** (página inicial, calculadora, pedido de orçamento, inscrição de profissionais) capturado do site local,
-cartões brancos animados (mapa de atribuição, confirmação, contactos, avaliação…), *pills* com os pontos-chave,
-legendas grandes palavra a palavra e fim com logótipo + "👆 Link na bio" + pintura360.pt.
-- **Com voz**: narração + legendas palavra a palavra.
-- **Sem voz**: a mesma estrutura, com as frases em texto grande animado em vez de narração, e música mais presente.
-- Temas educativos (tintas, demãos, humidade…) também neste layout: gancho + cartões/ícones explicativos + ligação
-  à Pintura360 no fim. O whiteboard (`src/medir-m2/`) fica só como referência e **não** se usa na rotação.
+**site real** (calculadora, pedido de orçamento, página "Trabalhe Connosco"…) capturado do site local, anel laranja
+e toque a mostrar onde se carrega, **número/preço em destaque a contar** por cima do ecrã desfocado, *pills* com os
+pontos-chave, **legendas grandes palavra a palavra** sincronizadas com a voz e fim com logótipo + "Experimente agora /
+👆 Link na bio" + pintura360.pt.
+- Temas sem preço (recrutamento, educativos): a mesma estrutura, com o número-chave em destaque
+  (ex.: "0 €" de inscrição, "48 h", "3 passos") e o ecrã real da página correspondente.
+- Os outros modelos (`src/o-que-e/`, `src/recrutar-pintores/`, `src/tinta-incluida/`, `src/medir-m2/`) ficam só como
+  referência de código; **não** se usam como formato.
 
 ## Regras
 - Português de Portugal (AO90). Tratamento por "você"/3.ª pessoa, como no site.

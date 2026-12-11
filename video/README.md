@@ -9,7 +9,7 @@ cd video && npm install          # fontes Caveat/Kalam (o Playwright e o Chromiu
 ```
 
 ## Fazer um vídeo
-1. Copiar um modelo do Reel: com voz `cp -r src/o-que-e src/<tema>`; sem voz `cp -r src/recrutar-pintores src/<tema>` (todos os vídeos usam este layout).
+1. Copiar **o único modelo**: `cp -r src/quanto-custa src/<tema>` (todos os vídeos seguem o Reel "Quanto custa", com voz).
    Nota: no `main` as páginas estão em `src/app/(site)/…` e há um aviso de cookies — clicar "Entendi" antes de capturar.
 2. Voz (ElevenLabs, `eleven_v4`): guardar `src/<tema>/voz.mp3` e os tempos das palavras em `src/<tema>/words.js`.
 3. Site real no telemóvel (formato A): arrancar o site local e capturar
