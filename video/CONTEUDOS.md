@@ -99,3 +99,31 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 - API: Graph API (login unificado), usuário do sistema "Publicador Pintura360", token sem expiração guardado como segredo de rede do ambiente (injetado pelo proxy em graph.facebook.com). Conta IG `17841469634360854` (@pintura360.pt), Página `1527163063810785`.
 - O Instagram vai buscar o MP4 ao GitHub (raw, branch `instagram-videos`): o vídeo tem de estar commitado e enviado antes.
 - Não publicar o anúncio de conversão (`anuncio-conversao`) nem o teste de quadro branco (`medir-m2`) de forma orgânica.
+
+## Carrosséis educativos para clientes (desde 12/12/2026)
+
+- Pedido do utilizador: carrosséis educativos para clientes nos dias em que não há Reel. Regra de publicação (em `lib/publicar-instagram.sh`): todos os dias às ~19h sai **um** post; se houver Reel pendente na fila sai o Reel, senão sai o próximo carrossel pendente.
+- Feitos pela tarefa agendada dos dias ímpares (09:13). Só faz um carrossel novo se houver menos de 2 carrosséis pendentes na fila.
+- Formato: 1080×1350 (4:5), 6 a 8 slides, JPEG. Modelo único `carrosseis/modelo.html` (cores da marca: azul #0B1F3D, laranja #F5821F, fundo claro #F6F4EF, Inter). Conteúdo em `carrosseis/<tema>/slides.js` com os tipos: `capa` (dark), slides normais (`num`, `kick`, `titulo`, `texto`, `caixa`, `lista`, `conta`) e `cta` (dark) no fim. Render: `node lib/render-carrossel.js <tema>` → `out/carrosseis/<tema>/01.jpg…` + `_folha.jpg` para rever.
+- Estrutura: capa com gancho → 4 a 6 slides com uma ideia cada → CTA para a calculadora (pintura360.pt, "Link na bio", "Valores indicativos…").
+- Rigor: conteúdo técnico de pintura correto e prudente (remeter para a ficha técnica da tinta quando houver valores de temperatura/secagem); nada de números de mercado, estatísticas, clientes ou avaliações inventados; o que se disser da Pintura360 tem de existir no código do site (`src/components/Orcamento.tsx`, `src/lib/pricing.ts` no `main`); não falar de comissões; português de Portugal (AO90); sem hífens partidos (usar hífen não separável em "pé‑direito").
+- Legenda em `legendas/<data>-carrossel-<tema>.md` (gancho, resumo em pontos, "Guarde este carrossel…", "👉 Link na bio | pintura360.pt", 8–12 hashtags).
+
+### Temas de carrosséis (marcar ✅ quando feito)
+1. ✅ Quantos m² vai pintar? Como medir paredes e teto (`medir-m2`, 12/12)
+2. 5 erros a evitar antes de pintar a casa
+3. Mate, acetinado ou brilhante: que acabamento em cada divisão
+4. Quantas demãos de tinta são precisas (e quando são precisas mais)
+5. Humidade e bolor: porque é que a tinta descasca e como se resolve a causa
+6. Checklist: preparar a casa para o dia da pintura
+7. Primário: quando é preciso e para que serve
+8. Pintar o exterior: a melhor altura do ano e o tempo certo
+9. Como escolher a cor: testar amostras com luz natural e artificial
+10. Cozinha e casa de banho: que tinta usar (lavável, anti‑humidade)
+11. O que está incluído em cada plano (Essencial, Recomendado, Premium) — só o que o site diz
+12. Com ou sem tinta incluída: o que muda para si
+
+### Registo de carrosséis
+| N.º | Data | Tema | Pasta | Slides | Publicado |
+|---|---|---|---|---|---|
+| 1 | 2026-12-12 | Quantos m² vai pintar? | `carrosseis/medir-m2` | 7 | na fila |
