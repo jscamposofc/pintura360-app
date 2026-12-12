@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><title>Pintura360 — inscrição grátis</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0B1F3D}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Inter,sans-serif;color:#fff;
+  background:radial-gradient(900px 700px at 15% 12%,rgba(245,130,31,.28),transparent 70%),radial-gradient(800px 800px at 95% 85%,rgba(245,130,31,.18),transparent 70%),linear-gradient(170deg,#0F2747 0%,#0B1F3D 55%,#081730 100%)}
+.abs{position:absolute}
+.hook{left:60px;right:60px;top:300px;text-align:center;font-weight:900;font-size:112px;line-height:1.02;letter-spacing:-.035em}
+.hook span{display:inline-block}
+.or{color:#F5821F}
+.qmark{left:0;width:1080px;top:760px;text-align:center;font-weight:900;font-size:330px;color:#F5821F;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.phone{left:250px;top:250px;width:580px;height:1180px;border-radius:78px;background:#05101F;padding:16px;box-shadow:0 60px 120px -30px rgba(0,0,0,.7),0 0 0 3px #23395C inset}
+.screen{position:relative;width:100%;height:100%;border-radius:64px;overflow:hidden;background:#F7F8FA}
+.bar{position:absolute;left:0;right:0;top:0;height:96px;background:#fff;border-bottom:1px solid #E4E8F0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;z-index:3}
+.url{background:#F1F3F7;border-radius:16px;padding:8px 22px;color:#3A4152;font-size:22px;font-weight:600}
+.notch{position:absolute;left:50%;top:14px;width:150px;height:34px;border-radius:20px;background:#05101F;transform:translateX(-50%);z-index:4}
+.view{position:absolute;left:0;right:0;top:96px;bottom:0;overflow:hidden}
+.view img{position:absolute;left:0;top:0;width:548px}
+.ring{border:6px solid #F5821F;border-radius:22px;box-shadow:0 0 0 9999px rgba(11,31,61,.0)}
+.tap{width:90px;height:90px;border-radius:50%;background:rgba(245,130,31,.35);border:4px solid #F5821F}
+.pill{display:inline-flex;align-items:center;gap:14px;background:#fff;color:#0B1F3D;font-weight:800;font-size:40px;padding:18px 30px;border-radius:999px;box-shadow:0 20px 40px -18px rgba(0,0,0,.5);white-space:nowrap}
+.pill.or{background:#F5821F;color:#fff}
+.big{font-weight:900;letter-spacing:-.03em;white-space:nowrap}
+#cap{position:absolute;left:70px;right:70px;top:1480px;text-align:center;font-weight:900;font-size:64px;line-height:1.12;letter-spacing:-.02em;text-shadow:0 6px 24px rgba(0,0,0,.45)}
+#cap .w{opacity:.55;transition:none}
+#cap .w.on{opacity:1}
+#cap .w.now{color:#F5821F;opacity:1}
+.disc{font-size:24px;color:#B9C3DA;font-weight:600}
+.end{left:0;width:1080px;text-align:center}
+</style></head>
+<body><div id="stage"></div>
+<script src="words.js"></script>
+<script>
+const P = 0.3, TOTAL = 30.0;
+const stage = document.getElementById('stage');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const k = (t, a, b) => clamp((t - a) / (b - a));
+const oc = (p) => 1 - Math.pow(1 - p, 3);
+const ob = (p) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+const io = (p) => (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const el = (cls, html = '', parent = stage, style = {}) => { const n = document.createElement('div'); n.className = cls; n.innerHTML = html; Object.assign(n.style, style); parent.append(n); return n; };
+const W = (word, nth = 0) => { const hits = WORDS.filter((w) => w[0].toLowerCase().replace(/[^\wà-ü0-9]/g, '') === word); return (hits[nth] || hits[0])[1] + P; };
+const pop = (n, t, at, o = {}) => { const p0 = k(t, at, at + (o.dur || .45)); const p = (o.back === false ? oc : ob)(p0); n.style.opacity = clamp(p0 * 1.8); n.style.transform = `${o.base || ''} translate(${(o.x || 0) * (1 - p)}px,${(o.y ?? 50) * (1 - p)}px) scale(${o.s != null ? o.s + (1 - o.s) * p : 1})`; return p0; };
+const out = (n, t, at, d = .3) => { const p = k(t, at, at + d); if (p > 0) { n.style.opacity = Math.min(+n.style.opacity, 1 - p); } return p; };
+
+// ---------- HOOK: "É pintor?" + 0 € ----------
+const hook = el('abs hook', '<span>É</span> <span class="or">pintor?</span>', stage, { top: '330px', fontSize: '150px' });
+const hw = [...hook.querySelectorAll('span')];
+const zero = el('abs qmark', '<span id="zv">0</span> €', stage, { top: '640px' });
+const zeroLbl = el('abs end', '<div class="pill" style="font-size:52px">para se inscrever</div>', stage, { top: '1030px' });
+const semMens = el('abs end', '<div class="pill or" style="font-size:52px">🚫 Sem mensalidades</div>', stage, { top: '1190px' });
+
+// ---------- TELEMÓVEL com o site real ----------
+const phone = el('abs phone');
+const screen = el('screen', '', phone);
+el('notch', '', screen);
+el('bar', '<div class="url">🔒 pintura360.pt</div>', screen);
+const view = el('view', '', screen);
+const IM = {};
+for (const n of ['topo', 'inscricao', 'passos']) { const i = document.createElement('img'); i.src = `scr/${n}.png`; i.style.display = 'none'; view.append(i); IM[n] = i; }
+const S = 548 / 975; // px do ecrã por px da captura
+const ring = el('abs ring', '', view);
+const tap = el('abs tap', '', view);
+// Caixas (px da captura 975×1950)
+const BOX = {
+  botao: { x: 172, y: 1042, w: 630, h: 143 },   // "Criar conta de profissional"
+  passo1: { x: 50, y: 175, w: 875, h: 425 },
+  passo2: { x: 50, y: 637, w: 875, h: 496 },
+  passo3: { x: 50, y: 1170, w: 875, h: 495 },
+  zero: { x: 40, y: 890, w: 300, h: 170 },
+  h48: { x: 385, y: 890, w: 320, h: 170 },
+};
+
+// ---------- Rótulos ----------
+const chips = [['🏢 Dados da empresa', 'empresa'], ['📍 Zona onde trabalha', 'zona'], ['🎨 Especialidades', 'especialidades']]
+  .map(([t, w]) => ({ n: el('abs', `<div class="pill">${t}</div>`, stage, { left: '0', width: '1080px', textAlign: 'center', top: '140px' }), w }));
+const conta = el('abs', '<div class="pill or">👤 Conta de profissional</div>', stage, { left: '0', width: '1080px', textAlign: 'center', top: '140px' });
+const h48 = el('abs end', '<div class="disc" style="font-size:40px;color:#fff;font-weight:800">verificação em até</div><div class="big" style="font-size:250px;color:#F5821F;line-height:1"><span id="hv">0</span> h</div><div class="disc" style="font-size:36px;color:#fff">antes de ativar o seu perfil</div>', stage, { top: '540px' });
+const hv = h48.querySelector('#hv');
+const contacto = el('abs', '<div class="pill">📲 Pedido na sua zona? Ligamos-lhe</div>', stage, { left: '0', width: '1080px', textAlign: 'center', top: '140px' });
+
+// ---------- FIM ----------
+const endLogo = el('abs end', '<img src="../../assets/logo.png" style="width:640px;filter:brightness(0) invert(1)">', stage, { top: '400px' });
+const endT1 = el('abs end big', 'Inscreva-se grátis', stage, { top: '680px', fontSize: '96px' });
+const endT0 = el('abs end', '<div style="display:flex;gap:22px;justify-content:center"><div class="pill">0 € inscrição</div><div class="pill">✅ 48 h verificação</div></div>', stage, { top: '840px' });
+const endT2 = el('abs end', '<div class="pill or" style="font-size:64px;padding:28px 54px">👆 Link na bio</div>', stage, { top: '1010px' });
+const endT3 = el('abs end', '<div style="font-size:42px;font-weight:800;color:#B9C3DA">pintura360.pt/trabalhe-connosco</div>', stage, { top: '1200px' });
+
+// ---------- LEGENDAS (palavra a palavra) ----------
+const cap = el('', '', stage); cap.id = 'cap';
+const LINES = [[0, 1], [2, 7], [8, 12], [13, 14], [15, 20], [21, 24], [25, 29], [30, 33], [34, 37], [38, 42], [43, 48], [49, 53], [54, 61], [62, 65], [66, 67], [68, 72]];
+function caption(T) {
+  const t = T - P;
+  const li = LINES.findIndex(([a, b], i) => t >= WORDS[a][1] - .05 && (i === LINES.length - 1 || t < WORDS[LINES[i + 1][0]][1] - .05));
+  if (li < 0 || t > 28.2) { cap.innerHTML = ''; return; }
+  const [a, b] = LINES[li];
+  cap.innerHTML = WORDS.slice(a, b + 1).map((w, j) => { const i = a + j; const cls = t >= w[1] && t < (WORDS[i + 1] ? WORDS[i + 1][1] : 99) ? 'now' : t >= w[1] ? 'on' : ''; return `<span class="w ${cls}">${w[0]}</span>`; }).join(' ');
+}
+
+const show = (n, on) => (n.style.display = on ? 'block' : 'none');
+const setRing = (b) => { show(ring, !!b); if (b) Object.assign(ring.style, { left: b.x * S - 12 + 'px', top: b.y * S - 12 + 'px', width: b.w * S + 24 + 'px', height: b.h * S + 24 + 'px' }); };
+
+window.TOTAL = TOTAL;
+window.renderAt = (T) => {
+  const sOut = W('é', 1) - .15;            // fim do gancho
+  // HOOK
+  hw.forEach((s, i) => pop(s, T, [0.05, W('pintor')][i] - .05, { y: 70, s: .6, dur: .35 }));
+  hook.style.opacity = T < sOut ? 1 : 1 - k(T, sOut, sOut + .25);
+  show(hook, T < sOut + .3);
+  // "?? €" a rodar desde "Inscrever-se" e a cair para 0 € em "zero"
+  const zIn = W('inscreverse') - .1;
+  show(zero, T > zIn - .01 && T < sOut + .3); pop(zero, T, zIn, { y: 0, s: .3, dur: .5 }); out(zero, T, sOut, .25);
+  zero.querySelector('#zv').textContent = T < W('zero') - .05 ? String(40 + (Math.floor(T * 14) * 37) % 260) : '0';
+  zero.style.color = T < W('zero') - .05 ? '#B9C3DA' : '#F5821F';
+  if (T >= W('zero') - .05) zero.style.transform += ` scale(${1 + .18 * Math.max(0, 1 - k(T, W('zero') - .05, W('zero') + .35))})`;
+  show(zeroLbl, T > W('euros') - .3 && T < sOut + .3); pop(zeroLbl, T, W('euros') - .2, { y: 40 }); out(zeroLbl, T, sOut, .25);
+  show(semMens, T > W('sem') - .2 && T < sOut + .3); pop(semMens, T, W('sem') - .1, { y: 40 }); out(semMens, T, sOut, .25);
+
+  // TELEMÓVEL
+  const pin = W('é', 1) - .1, phOut = W('inscrevase') - .25;
+  const ph = oc(k(T, pin, pin + .6));
+  show(phone, T > pin && T < phOut + .4);
+  phone.style.transform = `translateY(${(1 - ph) * 1500 + oc(k(T, phOut, phOut + .4)) * 1800}px)`;
+  phone.style.opacity = 1 - k(T, phOut, phOut + .4);
+  // Que ecrã: início → página de inscrição (conta) → passos
+  const scr = T < W('crie') - .2 ? 'topo' : T < W('preencha') - .1 ? 'inscricao' : T < W('depois') - .1 ? 'passos' : T < W('quando') - .1 ? 'topo' : 'passos';
+  for (const n in IM) IM[n].style.display = n === scr ? 'block' : 'none';
+  // Anel e toque
+  let r = null;
+  if (T >= W('crie') - .1 && T < W('preencha') - .1) r = BOX.botao;
+  else if (T >= W('preencha') - .1 && T < W('depois') - .1) r = BOX.passo1;
+  else if (T >= W('depois') - .1 && T < W('quarenta') - .2) r = BOX.h48;
+  else if (T >= W('quando') - .1 && T < phOut) r = BOX.passo3;
+  setRing(r);
+  const tp = k(T, W('conta') - .05, W('conta') + .7);
+  if (tp > 0 && tp < 1) { show(tap, true); Object.assign(tap.style, { left: (BOX.botao.x + BOX.botao.w / 2) * S - 45 + 'px', top: (BOX.botao.y + BOX.botao.h / 2) * S - 45 + 'px', transform: `scale(${1 + tp * .6})`, opacity: 1 - tp }); }
+  else show(tap, false);
+
+  // Rótulos por cima do telemóvel
+  show(conta, T > W('crie') - .2 && T < W('empresa') - .2); pop(conta, T, W('crie') - .1, { y: -40 }); out(conta, T, W('empresa') - .35, .2);
+  chips.forEach(({ n, w }, i) => {
+    const a = W(w) - .15, b = i < 2 ? W(chips[i + 1].w) - .2 : W('depois') - .2;
+    show(n, T > a - .01 && T < b + .25); pop(n, T, a, { y: -40 }); out(n, T, b, .2);
+  });
+  // 48 h em destaque por cima do ecrã desfocado
+  const hIn = W('quarenta') - .15, hOut = W('quando') - .25;
+  show(h48, T > hIn - .01 && T < hOut + .3); pop(h48, T, hIn, { y: 30, s: .7 }); out(h48, T, hOut);
+  hv.textContent = Math.round(48 * oc(k(T, hIn, W('horas') + .1)));
+  phone.style.filter = T > hIn && T < hOut + .3 ? `blur(${9 * oc(k(T, hIn, hIn + .3)) * (1 - k(T, hOut, hOut + .3))}px) brightness(${1 - .6 * oc(k(T, hIn, hIn + .3)) * (1 - k(T, hOut, hOut + .3))})` : '';
+  show(contacto, T > W('entramos') - .2 && T < phOut + .3); pop(contacto, T, W('entramos') - .1, { y: -40 }); out(contacto, T, phOut, .25);
+
+  // FIM
+  const e0 = W('inscrevase') - .1;
+  [endLogo, endT1, endT0, endT2, endT3].forEach((n, i) => { show(n, T > e0 - .01); pop(n, T, e0 + [0, .2, .45, W('link') - e0 - .15, W('link') - e0 + .25][i], { y: 60, s: .8 }); });
+  if (T > W('link') + .6) endT2.firstChild.style.transform = `scale(${1 + Math.max(0, Math.sin((T - W('link')) * 5)) * .05})`;
+
+  caption(T);
+};
+const ready = () => Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => (i.onload = i.onerror = r))));
+Promise.all([document.fonts.ready, ready()]).then(() => { window.renderAt(0); window.READY = true; });
+</script></body></html>
