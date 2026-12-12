@@ -102,7 +102,7 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 
 ## Carrosséis educativos para clientes (desde 12/12/2026)
 
-- Pedido do utilizador: carrosséis educativos para clientes nos dias em que não há Reel. Regra de publicação (em `lib/publicar-instagram.sh`): todos os dias às ~19h sai **um** post; se houver Reel pendente na fila sai o Reel, senão sai o próximo carrossel pendente.
+- Pedido do utilizador: carrosséis educativos para clientes nos dias em que não há Reel. Regra de publicação (em `lib/publicar-instagram.sh`, a partir de 12/12 a pedido do utilizador): todos os dias às ~19h sai **um** post, ALTERNANDO Reel e carrossel (depois de um Reel vai um carrossel e vice-versa); se faltar o tipo da vez, sai o outro.
 - Feitos pela tarefa agendada dos dias ímpares (09:13). Só faz um carrossel novo se houver menos de 2 carrosséis pendentes na fila.
 - Formato: 1080×1350 (4:5), 6 a 8 slides, JPEG. Modelo único `carrosseis/modelo.html` (cores da marca: azul #0B1F3D, laranja #F5821F, fundo claro #F6F4EF, Inter). Conteúdo em `carrosseis/<tema>/slides.js` com os tipos: `capa` (dark), slides normais (`num`, `kick`, `titulo`, `texto`, `caixa`, `lista`, `conta`) e `cta` (dark) no fim. Render: `node lib/render-carrossel.js <tema>` → `out/carrosseis/<tema>/01.jpg…` + `_folha.jpg` para rever.
 - Estrutura: capa com gancho → 4 a 6 slides com uma ideia cada → CTA para a calculadora (pintura360.pt, "Link na bio", "Valores indicativos…").

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Publica no Instagram @pintura360.pt o próximo item pendente de video/fila-instagram.tsv.
-# Regra: um post por dia. Se houver um Reel pendente, publica o Reel; se não houver, publica o próximo carrossel.
+# Regra: um post por dia, alternando Reel e carrossel (se faltar o tipo da vez, publica o outro).
 #
-# Uso:  bash lib/publicar-instagram.sh                 -> publica (Reel primeiro, senão carrossel)
+# Uso:  bash lib/publicar-instagram.sh                 -> publica (alterna Reel / carrossel)
 #       bash lib/publicar-instagram.sh --teste         -> prepara o próximo item mas NÃO publica
 #       bash lib/publicar-instagram.sh --carrossel [--teste]  -> força o próximo carrossel
 #
@@ -33,10 +33,14 @@ espera() {  # espera que um contentor fique FINISHED
   echo "ERRO: contentor $id não ficou pronto em 10 min: $s"; exit 1
 }
 
-# Escolhe a linha: primeiro Reel pendente; se não houver (ou --carrossel), primeiro carrossel pendente.
+# Escolhe a linha, ALTERNANDO Reel e carrossel (pedido do utilizador): se o último post publicado foi
+# um Reel, agora vai um carrossel, e vice-versa. Se não houver pendente do tipo da vez, vai o outro.
 reel=$(awk -F'\t' 'NR>1 && $1=="pendente" && $2 ~ /\.mp4$/ {print NR; exit}' "$FILA")
 carr=$(awk -F'\t' 'NR>1 && $1=="pendente" && $2 !~ /\.mp4$/ {print NR; exit}' "$FILA")
-if [ -n "$FORCA_CARROSSEL" ]; then linha=$carr; else linha=${reel:-$carr}; fi
+ultimo=$(awk -F'\t' 'NR>1 && $1=="publicado" {print $4 "\t" $2}' "$FILA" | sort | tail -1 | cut -f2)
+if [ -n "$FORCA_CARROSSEL" ]; then linha=$carr
+elif [[ "$ultimo" == *.mp4 ]]; then linha=${carr:-$reel}
+else linha=${reel:-$carr}; fi
 if [ -z "$linha" ]; then echo "FILA VAZIA: nada para publicar hoje."; exit 0; fi
 IFS=$'\t' read -r _estado item legenda _rest < <(sed -n "${linha}p" "$FILA")
 [ -f "$legenda" ] || { echo "ERRO: falta a legenda $legenda"; exit 1; }
