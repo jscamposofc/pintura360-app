@@ -1,5 +1,6 @@
 import "server-only";
 import { Resend } from "resend";
+import { escapeHtml } from "@/lib/html-escape";
 
 const FROM = "Pintura360 <geral@pintura360.pt>";
 
@@ -33,7 +34,7 @@ export async function enviarBoasVindas(params: { to: string; nome: string; papel
     console.warn("RESEND_API_KEY não configurada — email de boas-vindas não enviado a", params.to);
     return;
   }
-  const primeiroNome = params.nome.split(" ")[0] || params.nome;
+  const primeiroNome = escapeHtml(params.nome.split(" ")[0] || params.nome);
   const corpo =
     params.papel === "profissional"
       ? `<p>Olá ${primeiroNome},</p><p>A sua conta de profissional foi criada. Falta só preencher a inscrição da sua empresa — entre na sua área de parceiro para continuar.</p><p>Depois de verificarmos os seus dados (normalmente até 48 horas), começa a receber pedidos de clientes na sua zona.</p>`

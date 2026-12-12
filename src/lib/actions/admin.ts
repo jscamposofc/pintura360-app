@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { exigirMembro } from "@/lib/membro";
 import { BUCKET_FOTOS } from "@/lib/storage";
+import { conteudoCorrespondeAoTipo } from "@/lib/file-validation";
 
 const ESTADOS_VALIDOS = ["novo", "contactado", "publicado", "atribuido", "pago", "concluido", "cancelado"];
 const ESTADO_TEXTO: Record<string, string> = {
@@ -130,9 +131,15 @@ export async function adicionarFotosAdmin(formData: FormData) {
 
   const novos: string[] = [];
   for (const ficheiro of ficheiros.slice(0, MAX_FOTOS_ADMIN - existentes.length)) {
+    const contentType = ficheiro.type || "image/jpeg";
+    const bytes = new Uint8Array(await ficheiro.arrayBuffer());
+    // Confere os bytes reais para os tipos com assinatura simples (JPEG/PNG).
+    // Cobertura parcial: WEBP/HEIC/HEIF continuam sem esta checagem extra —
+    // o bucket já restringe tipo e tamanho a nível de infraestrutura.
+    if (!conteudoCorrespondeAoTipo(bytes, contentType)) continue;
     const ext = (ficheiro.name.split(".").pop() || "jpg").toLowerCase().slice(0, 5);
     const path = `pedido_${id}/admin_${Date.now()}_${novos.length}.${ext}`;
-    const { error } = await supabase.storage.from(BUCKET_FOTOS).upload(path, ficheiro, { contentType: ficheiro.type || "image/jpeg" });
+    const { error } = await supabase.storage.from(BUCKET_FOTOS).upload(path, bytes, { contentType });
     if (!error) novos.push(path);
   }
   if (novos.length) {

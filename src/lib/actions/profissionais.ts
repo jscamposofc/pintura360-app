@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSessao } from "@/lib/conta";
+import { conteudoCorrespondeAoTipo } from "@/lib/file-validation";
 
 // Inscrição do parceiro — feita a partir da área de parceiro (/parceiro), com conta.
 export async function inscreverProfissional(formData: FormData) {
@@ -60,14 +61,19 @@ export async function inscreverProfissional(formData: FormData) {
   if (comprovativo && comprovativo.size > 0) {
     const permitido = ["application/pdf", "image/jpeg", "image/png"].includes(comprovativo.type);
     if (permitido && comprovativo.size <= 5 * 1024 * 1024) {
-      const ext = comprovativo.type === "application/pdf" ? "pdf" : comprovativo.type === "image/png" ? "png" : "jpg";
-      const path = `profissional_${inserido.id}/comprovativo.${ext}`;
       const bytes = new Uint8Array(await comprovativo.arrayBuffer());
-      const { error: uploadError } = await supabase.storage
-        .from("comprovativos")
-        .upload(path, bytes, { contentType: comprovativo.type, upsert: true });
-      if (!uploadError) {
-        await supabase.from("profissionais").update({ comprovativo_path: path }).eq("id", inserido.id);
+      // O Content-Type do upload é declarado pelo próprio remetente — confere
+      // contra os bytes reais antes de guardar, para não aceitar um ficheiro
+      // disfarçado de PDF/imagem.
+      if (conteudoCorrespondeAoTipo(bytes, comprovativo.type)) {
+        const ext = comprovativo.type === "application/pdf" ? "pdf" : comprovativo.type === "image/png" ? "png" : "jpg";
+        const path = `profissional_${inserido.id}/comprovativo.${ext}`;
+        const { error: uploadError } = await supabase.storage
+          .from("comprovativos")
+          .upload(path, bytes, { contentType: comprovativo.type, upsert: true });
+        if (!uploadError) {
+          await supabase.from("profissionais").update({ comprovativo_path: path }).eq("id", inserido.id);
+        }
       }
     }
   }
