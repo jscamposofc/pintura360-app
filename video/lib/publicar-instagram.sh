@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-# Publica o próximo Reel pendente de video/fila-instagram.tsv no Instagram @pintura360.pt.
+# Publica no Instagram @pintura360.pt o próximo item pendente de video/fila-instagram.tsv.
+# Regra: um post por dia. Se houver um Reel pendente, publica o Reel; se não houver, publica o próximo carrossel.
 #
-# Uso:  bash lib/publicar-instagram.sh            -> publica o próximo pendente
-#       bash lib/publicar-instagram.sh --teste    -> só cria o contentor e espera que fique pronto (não publica)
+# Uso:  bash lib/publicar-instagram.sh                 -> publica (Reel primeiro, senão carrossel)
+#       bash lib/publicar-instagram.sh --teste         -> prepara o próximo item mas NÃO publica
+#       bash lib/publicar-instagram.sh --carrossel [--teste]  -> força o próximo carrossel
 #
-# O token NÃO está aqui nem em variável nenhuma: o proxy do ambiente injeta-o
-# nos pedidos para graph.facebook.com. O vídeo tem de estar já no GitHub
-# (branch instagram-videos, repositório público), porque o Instagram vai buscá-lo por URL.
+# Coluna "video" da fila: um .mp4 (Reel) ou uma pasta out/carrosseis/<tema> com 01.jpg, 02.jpg… (carrossel).
+# O token NÃO está aqui nem em variável nenhuma: o proxy do ambiente injeta-o nos pedidos para
+# graph.facebook.com. Os ficheiros têm de estar já no GitHub (branch instagram-videos, repositório
+# público), porque o Instagram vai buscá-los por URL.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -14,43 +17,63 @@ G=https://graph.facebook.com/v23.0
 IG=17841469634360854                     # @pintura360.pt
 RAW=https://raw.githubusercontent.com/jscamposofc/pintura360-app/instagram-videos/video
 FILA=fila-instagram.tsv
-TESTE=${1:-}
+TESTE=""; FORCA_CARROSSEL=""
+for a in "$@"; do case "$a" in --teste) TESTE=1;; --carrossel) FORCA_CARROSSEL=1;; esac; done
 
-linha=$(awk -F'\t' 'NR>1 && $1=="pendente" {print NR; exit}' "$FILA")
+jget() { python3 -c 'import sys,json; d=json.load(sys.stdin); print(d.get(sys.argv[1],""))' "$1"; }
+raw_ok() { local c; c=$(curl -s -o /dev/null -w '%{http_code}' -I "$RAW/$1"); [ "$c" = 200 ] || { echo "ERRO: $RAW/$1 devolve HTTP $c (fez push?)"; exit 1; }; }
+espera() {  # espera que um contentor fique FINISHED
+  local id=$1 s st
+  for _ in $(seq 1 60); do
+    s=$(curl -sS "$G/$id?fields=status_code,status"); st=$(echo "$s" | jget status_code)
+    [ "$st" = FINISHED ] && return 0
+    { [ "$st" = ERROR ] || [ "$st" = EXPIRED ]; } && { echo "ERRO no processamento de $id: $s"; exit 1; }
+    timeout 10 tail -f /dev/null || true
+  done
+  echo "ERRO: contentor $id não ficou pronto em 10 min: $s"; exit 1
+}
+
+# Escolhe a linha: primeiro Reel pendente; se não houver (ou --carrossel), primeiro carrossel pendente.
+reel=$(awk -F'\t' 'NR>1 && $1=="pendente" && $2 ~ /\.mp4$/ {print NR; exit}' "$FILA")
+carr=$(awk -F'\t' 'NR>1 && $1=="pendente" && $2 !~ /\.mp4$/ {print NR; exit}' "$FILA")
+if [ -n "$FORCA_CARROSSEL" ]; then linha=$carr; else linha=${reel:-$carr}; fi
 if [ -z "$linha" ]; then echo "FILA VAZIA: nada para publicar hoje."; exit 0; fi
-IFS=$'\t' read -r _estado video legenda _rest < <(sed -n "${linha}p" "$FILA")
-[ -f "$video" ] && [ -f "$legenda" ] || { echo "ERRO: falta $video ou $legenda"; exit 1; }
+IFS=$'\t' read -r _estado item legenda _rest < <(sed -n "${linha}p" "$FILA")
+[ -f "$legenda" ] || { echo "ERRO: falta a legenda $legenda"; exit 1; }
+caption=$(cat "$legenda")
 
-# Garante que o ficheiro publicado no GitHub é o mesmo que temos aqui.
-code=$(curl -s -o /dev/null -w '%{http_code}' -I "$RAW/$video")
-[ "$code" = 200 ] || { echo "ERRO: $RAW/$video devolve HTTP $code (fez push?)"; exit 1; }
+if [[ "$item" == *.mp4 ]]; then
+  [ -f "$item" ] || { echo "ERRO: falta $item"; exit 1; }
+  raw_ok "$item"
+  echo "Reel: a criar contentor para $item ..."
+  r=$(curl -sS -X POST "$G/$IG/media" --form-string media_type=REELS --form-string "video_url=$RAW/$item" \
+        --form-string "caption=$caption" --form-string share_to_feed=true)
+  cid=$(echo "$r" | jget id); [ -n "$cid" ] || { echo "ERRO ao criar contentor: $r"; exit 1; }
+else
+  mapfile -t imgs < <(ls "$item"/[0-9][0-9].jpg 2>/dev/null | sort)
+  [ "${#imgs[@]}" -ge 2 ] && [ "${#imgs[@]}" -le 10 ] || { echo "ERRO: $item tem ${#imgs[@]} imagens (2 a 10)"; exit 1; }
+  echo "Carrossel: ${#imgs[@]} imagens de $item ..."
+  kids=()
+  for f in "${imgs[@]}"; do
+    raw_ok "$f"
+    r=$(curl -sS -X POST "$G/$IG/media" --form-string "image_url=$RAW/$f" --form-string is_carousel_item=true)
+    k=$(echo "$r" | jget id); [ -n "$k" ] || { echo "ERRO na imagem $f: $r"; exit 1; }
+    kids+=("$k")
+  done
+  for k in "${kids[@]}"; do espera "$k"; done
+  r=$(curl -sS -X POST "$G/$IG/media" --form-string media_type=CAROUSEL \
+        --form-string "children=$(IFS=,; echo "${kids[*]}")" --form-string "caption=$caption")
+  cid=$(echo "$r" | jget id); [ -n "$cid" ] || { echo "ERRO ao criar carrossel: $r"; exit 1; }
+fi
 
-echo "A criar contentor para $video ..."
-r=$(curl -sS -X POST "$G/$IG/media" \
-      --form-string media_type=REELS \
-      --form-string "video_url=$RAW/$video" \
-      --form-string "caption=$(cat "$legenda")" \
-      --form-string share_to_feed=true)
-cid=$(echo "$r" | python3 -c 'import sys,json; print(json.load(sys.stdin).get("id",""))')
-[ -n "$cid" ] || { echo "ERRO ao criar contentor: $r"; exit 1; }
-
-for i in $(seq 1 60); do
-  s=$(curl -sS "$G/$cid?fields=status_code,status")
-  st=$(echo "$s" | python3 -c 'import sys,json; print(json.load(sys.stdin).get("status_code",""))')
-  [ "$st" = FINISHED ] && break
-  [ "$st" = ERROR ] || [ "$st" = EXPIRED ] && { echo "ERRO no processamento: $s"; exit 1; }
-  timeout 10 tail -f /dev/null || true
-done
-[ "$st" = FINISHED ] || { echo "ERRO: contentor não ficou pronto em 10 min: $s"; exit 1; }
-
-if [ "$TESTE" = --teste ]; then echo "TESTE OK: contentor $cid pronto (não publicado; expira em 24 h)."; exit 0; fi
+espera "$cid"
+if [ -n "$TESTE" ]; then echo "TESTE OK: contentor $cid pronto para $item (não publicado; expira em 24 h)."; exit 0; fi
 
 p=$(curl -sS -X POST "$G/$IG/media_publish" --form-string "creation_id=$cid")
-mid=$(echo "$p" | python3 -c 'import sys,json; print(json.load(sys.stdin).get("id",""))')
-[ -n "$mid" ] || { echo "ERRO ao publicar: $p"; exit 1; }
-link=$(curl -sS "$G/$mid?fields=permalink" | python3 -c 'import sys,json; print(json.load(sys.stdin).get("permalink",""))')
+mid=$(echo "$p" | jget id); [ -n "$mid" ] || { echo "ERRO ao publicar: $p"; exit 1; }
+link=$(curl -sS "$G/$mid?fields=permalink" | jget permalink)
 
 hoje=$(TZ=Europe/Lisbon date '+%Y-%m-%d %H:%M')
 awk -F'\t' -v OFS='\t' -v n="$linha" -v d="$hoje" -v l="$link" \
   'NR==n {$1="publicado"; $4=d; $5=l} {print}' "$FILA" > "$FILA.tmp" && mv "$FILA.tmp" "$FILA"
-echo "PUBLICADO: $video -> $link"
+echo "PUBLICADO: $item -> $link"
