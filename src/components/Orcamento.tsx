@@ -7,7 +7,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  AREA_MAX, AREA_MIN, MIN_BILLABLE_AREA, PLANOS, SERVICE_LABELS, calcDeposit, calcPrice, getBillableArea,
+  AREA_MAX, AREA_MIN, HOUSE_AREA_MAX, HOUSE_AREA_MIN, HOUSE_SURFACE_FACTOR, MIN_BILLABLE_AREA, PLANOS, SERVICE_LABELS,
+  calcDeposit, calcPrice, getBillableArea, surfaceFromHouseArea,
   type Materiais, type Plano, type TipoServico,
 } from "@/lib/pricing";
 import {
@@ -74,7 +75,13 @@ export default function Orcamento() {
   const [tipo, setTipo] = useState<TipoServico>("interior");
   const [materiais, setMateriais] = useState<Materiais>("pintura360");
   const [quickTier, setQuickTier] = useState<Plano>("recomendado");
-  const [area, setArea] = useState(80);
+  const [areaSuperficie, setAreaSuperficie] = useState(80);
+  // "casa": o cliente indica a área da casa (m² do chão) e estimamos paredes + tetos.
+  const [modoArea, setModoArea] = useState<"casa" | "superficie">("superficie");
+  const [areaCasa, setAreaCasa] = useState(60);
+  const usaAreaCasa = modoArea === "casa" && tipo === "interior";
+  // Área a pintar (superfície) usada em todos os cálculos e enviada no pedido.
+  const area = usaAreaCasa ? surfaceFromHouseArea(areaCasa) : areaSuperficie;
 
   // Questionário
   const [step, setStep] = useState(1);
@@ -271,7 +278,9 @@ export default function Orcamento() {
     void guardarPreferenciasPagamento(registo.id, registo.referencia, nif, metodo);
   }
 
-  const pct = ((area - AREA_MIN) / (AREA_MAX - AREA_MIN)) * 100;
+  const pct = usaAreaCasa
+    ? ((areaCasa - HOUSE_AREA_MIN) / (HOUSE_AREA_MAX - HOUSE_AREA_MIN)) * 100
+    : ((areaSuperficie - AREA_MIN) / (AREA_MAX - AREA_MIN)) * 100;
   const deposito = registo ? calcDeposit(registo.preco) : { agora: 0, depois: 0 };
   const payHref = registo && STRIPE_PAYMENT_LINK
     ? `${STRIPE_PAYMENT_LINK}${STRIPE_PAYMENT_LINK.includes("?") ? "&" : "?"}client_reference_id=${encodeURIComponent(registo.referencia)}`
@@ -295,17 +304,43 @@ export default function Orcamento() {
             </div>
 
             <div className="calc-group" style={{ marginBottom: 0 }}>
-              <div className="calc-label">Área a Pintar (m²)</div>
-              <div className="area-display">{area} <span>m²</span></div>
-              <input
-                type="range" min={AREA_MIN} max={AREA_MAX} value={area} className="calc-slider"
-                style={{ "--pct": pct + "%" } as React.CSSProperties}
-                onChange={(e) => setArea(parseInt(e.target.value) || 80)}
-                aria-label="Área a pintar em metros quadrados"
-              />
-              <div className="slider-labels"><span>{AREA_MIN} m²</span><span>{AREA_MAX} m²</span></div>
-              <p className="wiz-sub" style={{ margin: "14px 0 0" }}>Some as áreas de todas as paredes (e teto, se aplicável) que pretende pintar.</p>
-              <p className="calc-disclaimer">Indique uma estimativa aproximada da área a pintar. O valor apresentado é indicativo e poderá ser ajustado após validação do serviço.</p>
+              {tipo === "interior" && (
+                <div className="type-grid" style={{ marginBottom: 18 }} role="group" aria-label="Como prefere indicar a área">
+                  <button type="button" className={`type-btn${modoArea === "casa" ? " active" : ""}`} onClick={() => setModoArea("casa")}>🏠 Área da casa</button>
+                  <button type="button" className={`type-btn${modoArea === "superficie" ? " active" : ""}`} onClick={() => setModoArea("superficie")}>📐 Paredes e tetos</button>
+                </div>
+              )}
+              {usaAreaCasa ? (
+                <>
+                  <div className="calc-label">Área da Casa (m²)</div>
+                  <div className="area-display">{areaCasa} <span>m²</span></div>
+                  <input
+                    type="range" min={HOUSE_AREA_MIN} max={HOUSE_AREA_MAX} value={areaCasa} className="calc-slider"
+                    style={{ "--pct": pct + "%" } as React.CSSProperties}
+                    onChange={(e) => setAreaCasa(parseInt(e.target.value) || 60)}
+                    aria-label="Área da casa em metros quadrados"
+                  />
+                  <div className="slider-labels"><span>{HOUSE_AREA_MIN} m²</span><span>{HOUSE_AREA_MAX} m²</span></div>
+                  <p className="wiz-sub" style={{ margin: "14px 0 0" }}>
+                    Indique a área útil da casa (m² do chão). Estimamos <strong>≈ {area} m² de paredes e tetos</strong> a pintar.
+                  </p>
+                  <p className="calc-disclaimer">Estimativa: superfície a pintar ≈ {HOUSE_SURFACE_FACTOR}× a área da casa (paredes e tetos). Se souber a área real das paredes, escolha &quot;Paredes e tetos&quot;. O valor apresentado é indicativo e poderá ser ajustado após validação do serviço.</p>
+                </>
+              ) : (
+                <>
+                  <div className="calc-label">Área a Pintar (m²)</div>
+                  <div className="area-display">{areaSuperficie} <span>m²</span></div>
+                  <input
+                    type="range" min={AREA_MIN} max={AREA_MAX} value={areaSuperficie} className="calc-slider"
+                    style={{ "--pct": pct + "%" } as React.CSSProperties}
+                    onChange={(e) => setAreaSuperficie(parseInt(e.target.value) || 80)}
+                    aria-label="Área a pintar em metros quadrados"
+                  />
+                  <div className="slider-labels"><span>{AREA_MIN} m²</span><span>{AREA_MAX} m²</span></div>
+                  <p className="wiz-sub" style={{ margin: "14px 0 0" }}>Some as áreas de todas as paredes (e teto, se aplicável) que pretende pintar.</p>
+                  <p className="calc-disclaimer">Indique uma estimativa aproximada da área a pintar. O valor apresentado é indicativo e poderá ser ajustado após validação do serviço.</p>
+                </>
+              )}
             </div>
 
             <div className="calc-group" style={{ marginBottom: 0, marginTop: 26 }}>
@@ -364,7 +399,10 @@ export default function Orcamento() {
             <p className="wiz-kicker">1. Confirmação</p>
             <h3>Área a pintar</h3>
             <div className="area-confirm-box">
-              <div className="area-confirm-row"><span>Área indicada</span><strong>{area} m²</strong></div>
+              {usaAreaCasa && (
+                <div className="area-confirm-row"><span>Área da casa</span><strong>{areaCasa} m²</strong></div>
+              )}
+              <div className="area-confirm-row"><span>{usaAreaCasa ? "Paredes e tetos (estimativa)" : "Área indicada"}</span><strong>{area} m²</strong></div>
               <div className="area-confirm-row highlight"><span>Área faturável</span><strong>{areaFaturavel} m²</strong></div>
             </div>
             {area < MIN_BILLABLE_AREA && (

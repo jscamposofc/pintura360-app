@@ -21,6 +21,18 @@ export const MIN_BILLABLE_AREA = 10; // m² — área mínima faturável
 export const AREA_MIN = 10; // limites do slider
 export const AREA_MAX = 400;
 
+// Opção "Área da casa" (só pintura interior): o cliente indica a área útil
+// (m² do chão) e estimamos a superfície a pintar (paredes + tetos).
+// Regra prática: paredes ≈ 2× a área do chão (descontando portas, janelas e
+// zonas com azulejo) + tetos ≈ 1× → superfície ≈ 3× a área da casa.
+export const HOUSE_SURFACE_FACTOR = 3;
+export const HOUSE_AREA_MIN = 20;
+export const HOUSE_AREA_MAX = Math.floor(AREA_MAX / HOUSE_SURFACE_FACTOR); // 133 m² → 399 m² de superfície
+
+export function surfaceFromHouseArea(houseArea: number): number {
+  return Math.min(AREA_MAX, Math.max(AREA_MIN, Math.round((houseArea || 0) * HOUSE_SURFACE_FACTOR)));
+}
+
 // Escalão mínimo: até FLAT_TIER_MAX_AREA m² o preço base é fixo.
 export const FLAT_TIER_MAX_AREA = 20;
 export const FLAT_TIER_PRICES: Record<Plano, number> = { essencial: 150, recomendado: 200, premium: 300 };
