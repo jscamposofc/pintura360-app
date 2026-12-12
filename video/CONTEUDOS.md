@@ -91,3 +91,11 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 
 (Anúncio promovido de conversão, fora da contagem: 2026-12-11, voz Paulo, ~600 créditos — `src/anuncio-conversao`.)
 (Teste de estilo, fora da contagem: whiteboard "Como medir os m²", voz Clara, ~1 480 créditos — `src/medir-m2`.)
+
+## Publicação automática no Instagram (desde 12/12/2026)
+
+- Totalmente automática, sem confirmação (pedido do utilizador). Todos os dias por volta das 19h (Lisboa), a tarefa agendada "Publicar Reel Pintura360 no Instagram (19h)" publica a primeira linha `pendente` de `fila-instagram.tsv` com `lib/publicar-instagram.sh`.
+- A tarefa dos dias pares (08:37) faz o vídeo e acrescenta-o no fim da fila, sem publicar.
+- API: Graph API (login unificado), usuário do sistema "Publicador Pintura360", token sem expiração guardado como segredo de rede do ambiente (injetado pelo proxy em graph.facebook.com). Conta IG `17841469634360854` (@pintura360.pt), Página `1527163063810785`.
+- O Instagram vai buscar o MP4 ao GitHub (raw, branch `instagram-videos`): o vídeo tem de estar commitado e enviado antes.
+- Não publicar o anúncio de conversão (`anuncio-conversao`) nem o teste de quadro branco (`medir-m2`) de forma orgânica.
