@@ -112,7 +112,7 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 
 ### Temas de carrosséis (marcar ✅ quando feito)
 1. ✅ Quantos m² vai pintar? Como medir paredes e teto (`medir-m2`, 12/12)
-2. 5 erros a evitar antes de pintar a casa
+2. ✅ 5 erros a evitar antes de pintar a casa (`erros-antes-de-pintar`, 13/12)
 3. Mate, acetinado ou brilhante: que acabamento em cada divisão
 4. Quantas demãos de tinta são precisas (e quando são precisas mais)
 5. Humidade e bolor: porque é que a tinta descasca e como se resolve a causa
@@ -128,3 +128,4 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 | N.º | Data | Tema | Pasta | Slides | Publicado |
 |---|---|---|---|---|---|
 | 1 | 2026-12-12 | Quantos m² vai pintar? | `carrosseis/medir-m2` | 7 | 2026-12-12 — https://www.instagram.com/p/Dg2_gfdoeMo/ |
+| 2 | 2026-12-13 | 5 erros que estragam uma pintura | `carrosseis/erros-antes-de-pintar` | 7 | pendente (14/12 ~19h) |
