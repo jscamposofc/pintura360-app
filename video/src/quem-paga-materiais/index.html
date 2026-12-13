@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><title>Pintura360 — quem paga o quê</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0B1F3D}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Inter,sans-serif;color:#fff;
+  background:radial-gradient(900px 700px at 15% 12%,rgba(245,130,31,.28),transparent 70%),radial-gradient(800px 800px at 95% 85%,rgba(245,130,31,.18),transparent 70%),linear-gradient(170deg,#0F2747 0%,#0B1F3D 55%,#081730 100%)}
+.abs{position:absolute}
+.hook{left:60px;right:60px;top:300px;text-align:center;font-weight:900;font-size:112px;line-height:1.02;letter-spacing:-.035em}
+.hook span{display:inline-block}
+.or{color:#F5821F}
+.qmark{left:0;width:1080px;top:760px;text-align:center;font-weight:900;font-size:330px;color:#F5821F;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.phone{left:250px;top:250px;width:580px;height:1180px;border-radius:78px;background:#05101F;padding:16px;box-shadow:0 60px 120px -30px rgba(0,0,0,.7),0 0 0 3px #23395C inset}
+.screen{position:relative;width:100%;height:100%;border-radius:64px;overflow:hidden;background:#F7F8FA}
+.bar{position:absolute;left:0;right:0;top:0;height:96px;background:#fff;border-bottom:1px solid #E4E8F0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;z-index:3}
+.url{background:#F1F3F7;border-radius:16px;padding:8px 22px;color:#3A4152;font-size:22px;font-weight:600}
+.notch{position:absolute;left:50%;top:14px;width:150px;height:34px;border-radius:20px;background:#05101F;transform:translateX(-50%);z-index:4}
+.view{position:absolute;left:0;right:0;top:96px;bottom:0;overflow:hidden}
+.view img{position:absolute;left:0;top:0;width:548px}
+.ring{border:6px solid #F5821F;border-radius:22px;box-shadow:0 0 0 9999px rgba(11,31,61,.0)}
+.tap{width:90px;height:90px;border-radius:50%;background:rgba(245,130,31,.35);border:4px solid #F5821F}
+.pill{display:inline-flex;align-items:center;gap:14px;background:#fff;color:#0B1F3D;font-weight:800;font-size:40px;padding:18px 30px;border-radius:999px;box-shadow:0 20px 40px -18px rgba(0,0,0,.5);white-space:nowrap}
+.pill.or{background:#F5821F;color:#fff}
+.big{font-weight:900;letter-spacing:-.03em;white-space:nowrap}
+#cap{position:absolute;left:70px;right:70px;top:1480px;text-align:center;font-weight:900;font-size:64px;line-height:1.12;letter-spacing:-.02em;text-shadow:0 6px 24px rgba(0,0,0,.45)}
+#cap .w{opacity:.55;transition:none}
+#cap .w.on{opacity:1}
+#cap .w.now{color:#F5821F;opacity:1}
+.disc{font-size:24px;color:#B9C3DA;font-weight:600}
+.end{left:0;width:1080px;text-align:center}
+
+.hdr{white-space:nowrap;left:0;width:1080px;text-align:center;font-weight:900;letter-spacing:-.035em;line-height:1.02}
+.lbl{top:350px;width:460px;text-align:center}
+.lbl div{display:inline-block;white-space:nowrap;font-weight:900;font-size:42px;padding:14px 28px;border-radius:20px;letter-spacing:.02em}
+.lbl.l div{background:#F5821F;color:#fff}
+.lbl.r div{background:#fff;color:#0B1F3D}
+.chip{width:460px;display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.1);border:3px solid rgba(255,255,255,.2);border-radius:22px;padding:10px 20px;font-weight:800;font-size:38px;white-space:nowrap}
+.chip svg{width:64px;height:64px}
+.card{left:260px;top:770px;width:560px;height:520px;border-radius:56px;background:#fff;color:#0B1F3D;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 60px 120px -30px rgba(0,0,0,.7)}
+.card svg{width:290px;height:290px}
+.card .t{font-weight:900;font-size:64px;letter-spacing:-.02em;margin-top:10px}
+.verdict{left:0;width:1080px;top:1325px;text-align:center}
+.verdict div{display:inline-block;font-weight:900;font-size:60px;padding:14px 36px;border-radius:20px;border:6px solid #fff;box-shadow:0 20px 40px -10px rgba(0,0,0,.5)}
+.verdict.l div{background:#F5821F;color:#fff}
+.verdict.r div{background:#fff;color:#0B1F3D;border-color:#F5821F}
+.why{left:0;width:1080px;top:1440px;text-align:center;font-weight:800;font-size:44px;color:#fff}
+.rule{left:90px;width:900px;display:flex;align-items:center;gap:26px;background:#fff;color:#0B1F3D;border-radius:30px;padding:30px 36px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.rule .a{font-size:46px;font-weight:900;flex:1;line-height:1.1}
+.rule .b{font-size:40px;font-weight:900;color:#fff;background:#F5821F;padding:12px 24px;border-radius:16px;white-space:nowrap}
+.rule .b.w{background:#0B1F3D}
+</style></head>
+<body><div id="stage"></div>
+<script src="words.js"></script>
+<script src="icons.js"></script>
+<script>
+const P = 0.3, TOTAL = 44.0;
+const stage = document.getElementById('stage');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const k = (t, a, b) => clamp((t - a) / (b - a));
+const oc = (p) => 1 - Math.pow(1 - p, 3);
+const ob = (p) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+const io = (p) => (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const lerp = (a, b, p) => a + (b - a) * p;
+const el = (cls, html = '', parent = stage, style = {}) => { const n = document.createElement('div'); n.className = cls; n.innerHTML = html; Object.assign(n.style, style); parent.append(n); return n; };
+const Ti = (i) => WORDS[i][1] + P;
+const pop = (n, t, at, o = {}) => { const p0 = k(t, at, at + (o.dur || .45)); const p = (o.back === false ? oc : ob)(p0); n.style.opacity = clamp(p0 * 1.8); n.style.transform = `${o.base || ''} translate(${(o.x || 0) * (1 - p)}px,${(o.y ?? 50) * (1 - p)}px) scale(${o.s != null ? o.s + (1 - o.s) * p : 1})`; return p0; };
+const out = (n, t, at, d = .3) => { const p = k(t, at, at + d); if (p > 0) { n.style.opacity = Math.min(+n.style.opacity, 1 - p); } return p; };
+const show = (n, on) => (n.style.display = on ? (n.dataset.d || 'block') : 'none');
+
+// ---------- GANCHO ----------
+const ORB = ['fita', 'rolo', 'espatula', 'lixa', 'extensor', 'plastico', 'pincel'].map((n) => el('abs', ICONS[n], stage, { width: '150px', height: '150px', left: 0, top: 0 }));
+const hook = el('abs hdr', '<span>Quem</span> <span class="or">PAGA?</span>', stage, { top: '640px', fontSize: '150px', zIndex: 2 });
+const hw = [...hook.querySelectorAll('span')];
+const hsub = el('abs end', '<div class="pill" style="font-size:46px">Dono da obra ou pintor?</div>', stage, { top: '840px', zIndex: 2 });
+const maoObra = el('abs end', '<div class="pill or" style="font-size:46px">🧑‍🎨 Pintor só para a mão de obra?</div>', stage, { top: '1060px', zIndex: 2 });
+const anote = el('abs end', '<div class="pill" style="font-size:46px">📝 Anote!</div>', stage, { top: '1190px', zIndex: 2 });
+
+// ---------- COLUNAS ----------
+const lblL = el('abs lbl l', '<div>🏠 DONO DA OBRA</div>', stage, { left: '50px' });
+const lblR = el('abs lbl r', '<div>🖌️ PINTOR</div>', stage, { left: '570px' });
+const ITEMS = [
+  { ic: 'fita', t: 'Fita de pintor', a: 16, v: 21, side: 'L', why: 'Material que se gasta' },
+  { ic: 'rolo', t: 'Rolo', a: 29, v: 30, side: 'R', why: 'Ferramenta de trabalho' },
+  { ic: 'espatula', t: 'Espátula', a: 36, v: 37, side: 'R', why: 'Ferramenta de trabalho' },
+  { ic: 'lixa', t: 'Lixa', a: 41, v: 42, side: 'L', why: 'Gasta-se na obra' },
+  { ic: 'extensor', t: 'Extensor', a: 48, v: 52, side: 'R', why: 'Ferramenta de trabalho' },
+  { ic: 'plastico', t: 'Plástico', a: 53, v: 58, side: 'L', why: 'Material que se gasta' },
+  { ic: 'pincel', t: 'Pincel', a: 61, v: 64, side: 'R', why: 'Ferramenta de trabalho' },
+];
+const slots = { L: 0, R: 0 };
+ITEMS.forEach((it, i) => {
+  it.slot = slots[it.side]++;
+  it.tIn = Ti(it.a) - .25; it.tV = Ti(it.v) - .05;
+  it.tGo = (i < ITEMS.length - 1 ? Ti(ITEMS[i + 1].a) : Ti(65)) - .55;
+  it.card = el('abs card', `${ICONS[it.ic]}<div class="t">${it.t}</div>`); it.card.dataset.d = 'flex';
+  it.chip = el('abs chip', `${ICONS[it.ic]}<span>${it.t}</span>`, stage, { left: it.side === 'L' ? '50px' : '570px', top: 460 + it.slot * 104 + 'px' }); it.chip.dataset.d = 'flex';
+  it.ver = el('abs verdict ' + (it.side === 'L' ? 'l' : 'r'), `<div>${it.side === 'L' ? '🏠 DONO DA OBRA' : '🖌️ PINTOR'}</div>`);
+  it.whyN = el('abs why', it.why);
+});
+
+// ---------- REGRA ----------
+const regraT = el('abs end big', 'A regra é <span class="or">simples</span>', stage, { top: '930px', fontSize: '84px' });
+const r1 = el('abs rule', '<div class="a">🧰 Ferramentas</div><div class="b w">🖌️ Pintor</div>', stage, { top: '1080px' }); r1.dataset.d = 'flex';
+const r2 = el('abs rule', '<div class="a">🧻 Material que<br>se gasta</div><div class="b">🏠 Dono da obra</div>', stage, { top: '1230px' }); r2.dataset.d = 'flex';
+const escrito = el('abs end', '<div style="font-size:150px">✍️</div><div class="big" style="font-size:80px;line-height:1.08">Combine tudo<br><span class="or">por escrito</span></div><div class="disc" style="font-size:42px;color:#fff;margin-top:20px">antes de começar</div>', stage, { top: '880px' });
+
+// ---------- FIM ----------
+const endLogo = el('abs end', '<img src="../../assets/logo.png" style="width:640px;filter:brightness(0) invert(1)">', stage, { top: '380px' });
+const endA = el('abs end', '<div class="pill" style="font-size:50px">✅ Proteção já incluída</div>', stage, { top: '640px' });
+const endB = el('abs end', '<div class="pill" style="font-size:50px">🎨 A tinta escolhe você</div>', stage, { top: '790px' });
+const endT2 = el('abs end', '<div class="pill or" style="font-size:64px;padding:28px 54px">👆 Link na bio</div>', stage, { top: '1000px' });
+const endT3 = el('abs end', '<div style="font-size:42px;font-weight:800;color:#B9C3DA">pintura360.pt</div>', stage, { top: '1190px' });
+
+// ---------- LEGENDAS ----------
+const cap = el('', '', stage); cap.id = 'cap'; cap.style.top = '1560px';
+const LINES = []; { let a = 0; WORDS.forEach((w, i) => { const n = i - a + 1; if (/[?.:,!]$/.test(w[0]) && n >= 1 || n >= 5 || i === WORDS.length - 1) { LINES.push([a, i]); a = i + 1; } }); }
+function caption(T) {
+  const t = T - P;
+  const li = LINES.findIndex(([a, b], i) => t >= WORDS[a][1] - .05 && (i === LINES.length - 1 || t < WORDS[LINES[i + 1][0]][1] - .05));
+  if (li < 0 || t > 43) { cap.innerHTML = ''; return; }
+  const [a, b] = LINES[li];
+  cap.innerHTML = WORDS.slice(a, b + 1).map((w, j) => { const i = a + j; const cls = t >= w[1] && t < (WORDS[i + 1] ? WORDS[i + 1][1] : 99) ? 'now' : t >= w[1] ? 'on' : ''; return `<span class="w ${cls}">${w[0]}</span>`; }).join(' ');
+}
+
+window.TOTAL = TOTAL;
+window.renderAt = (T) => {
+  const upAt = Ti(12) - .1, endAt = Ti(91) - .1, ruleAt = Ti(65) - .1, escAt = Ti(83) - .1;
+  // Gancho
+  hw.forEach((s, i) => pop(s, T, [0.05, .35][i], { y: 70, s: .6, dur: .35 }));
+  const up = io(k(T, upAt, upAt + .6));
+  hook.style.top = lerp(640, 110, up) + 'px'; hook.style.fontSize = lerp(150, 110, up) + 'px';
+  show(hook, T < endAt + .3); hook.style.opacity = 1 - k(T, endAt, endAt + .25);
+  show(hsub, T < endAt + .3); pop(hsub, T, .7, { y: 40 }); hsub.style.top = lerp(840, 250, up) + 'px'; hsub.style.transform += ` scale(${1 - .2 * up})`; out(hsub, T, endAt, .25);
+  show(maoObra, T > Ti(4) - .2 && T < upAt + .3); pop(maoObra, T, Ti(4) - .15, { y: 40 }); out(maoObra, T, upAt, .25);
+  show(anote, T > Ti(11) - .2 && T < upAt + .3); pop(anote, T, Ti(11) - .15, { y: 40, s: .6 }); out(anote, T, upAt, .25);
+  const oIn = oc(k(T, .2, 1)), oOut = k(T, upAt - .2, upAt + .2);
+  ORB.forEach((n, i) => {
+    const a = T * .9 + i * 2 * Math.PI / ORB.length;
+    show(n, oOut < 1);
+    n.style.left = 540 - 75 + Math.cos(a) * 440 * oIn + 'px'; n.style.top = 880 - 75 + Math.sin(a) * 620 * oIn + 'px';
+    n.style.opacity = .9 * oIn * (1 - oOut); n.style.transform = `rotate(${Math.sin(T * 2 + i) * 12}deg) scale(${.6 + .4 * oIn})`;
+  });
+  // Rótulos das colunas
+  [lblL, lblR].forEach((n, i) => { show(n, T > upAt + .2 && T < endAt + .3); pop(n, T, upAt + .25 + i * .15, { y: -40, s: .7 }); out(n, T, endAt, .25); });
+  // Itens um a um
+  for (const it of ITEMS) {
+    const fly = io(k(T, it.tGo, it.tGo + .5));
+    const on = T > it.tIn - .01 && fly < 1;
+    show(it.card, on);
+    if (on) {
+      const p0 = k(T, it.tIn, it.tIn + .5), p = ob(p0);
+      const tx = (it.side === 'L' ? 50 + 230 : 570 + 230) - 540, ty = 460 + it.slot * 104 + 42 - 1030;
+      const think = T < it.tV ? Math.sin((T - it.tIn) * 6) * 4 : 0;
+      const lean = oc(k(T, it.tV, it.tV + .4)) * (it.side === 'L' ? -40 : 40) * (1 - fly);
+      it.card.style.opacity = clamp(p0 * 2);
+      it.card.style.transform = `translate(${tx * fly + lean}px,${ty * fly + 140 * (1 - p)}px) scale(${(.5 + .5 * p) * (1 - .85 * fly)}) rotate(${think}deg)`;
+    }
+    const vOn = T > it.tV && T < it.tGo + .2;
+    show(it.ver, vOn); pop(it.ver, T, it.tV, { y: 0, s: 1.8, dur: .3, back: false }); out(it.ver, T, it.tGo - .1, .2);
+    show(it.whyN, vOn); pop(it.whyN, T, it.tV + .35, { y: 30 }); out(it.whyN, T, it.tGo - .1, .2);
+    show(it.chip, T > it.tGo + .4 && T < endAt + .3); pop(it.chip, T, it.tGo + .4, { y: 0, s: 1.25, dur: .3 }); out(it.chip, T, endAt, .25);
+  }
+  // Regra
+  show(regraT, T > ruleAt && T < escAt + .3); pop(regraT, T, ruleAt, { y: 40 }); out(regraT, T, escAt, .25);
+  show(r1, T > Ti(69) - .2 && T < escAt + .3); pop(r1, T, Ti(69) - .15, { x: -120, y: 0 }); out(r1, T, escAt, .25);
+  show(r2, T > Ti(73) - .2 && T < escAt + .3); pop(r2, T, Ti(73) - .15, { x: 120, y: 0 }); out(r2, T, escAt, .25);
+  show(escrito, T > escAt + .1 && T < endAt + .3); pop(escrito, T, escAt + .15, { y: 60, s: .8 }); out(escrito, T, endAt, .25);
+  // Fim
+  [[endLogo, endAt], [endA, Ti(94) - .1], [endB, Ti(100) - .1], [endT2, Ti(104) - .15], [endT3, Ti(104) + .25]].forEach(([n, a]) => { show(n, T > a - .01); pop(n, T, a, { y: 60, s: .8 }); });
+  if (T > Ti(104) + .6) endT2.firstChild.style.transform = `scale(${1 + Math.max(0, Math.sin((T - Ti(104)) * 5)) * .05})`;
+  caption(T);
+};
+const ready = () => Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => (i.onload = i.onerror = r))));
+Promise.all([document.fonts.ready, ready()]).then(() => { window.renderAt(0); window.READY = true; });
+</script></body></html>
