@@ -71,7 +71,7 @@ s.onload = () => {
        + foot(`<span class="swipe">Deslize →</span>`);
   } else if (d.tipo === 'cta') {
     h += `<div class="cta"><h2>${d.titulo}</h2><p>${d.sub}</p><div class="btn">${d.botao || 'pintura360.pt'}</div><div class="small">👉 Link na bio</div>${d.nota ? `<div class="disc">${d.nota}</div>` : ''}</div>`
-       + `<div class="save">📌 Guarde este carrossel para quando for pintar</div>` + foot();
+       + (d.save === false ? '' : `<div class="save">${d.save || '📌 Guarde este carrossel para quando for pintar'}</div>`) + foot();
   } else {
     h += `<div class="count">${idx + 1}/${n}</div><div class="body">`
        + (d.num ? `<div class="num">${d.num}</div>` : '') + (d.kick ? `<div class="kick">${d.kick}</div>` : '')
