@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><title>Pintura360 — quem paga o quê</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0B1F3D}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Inter,sans-serif;color:#fff;
+  background:radial-gradient(900px 700px at 15% 12%,rgba(245,130,31,.28),transparent 70%),radial-gradient(800px 800px at 95% 85%,rgba(245,130,31,.18),transparent 70%),linear-gradient(170deg,#0F2747 0%,#0B1F3D 55%,#081730 100%)}
+.abs{position:absolute}
+.hook{left:60px;right:60px;top:300px;text-align:center;font-weight:900;font-size:112px;line-height:1.02;letter-spacing:-.035em}
+.hook span{display:inline-block}
+.or{color:#F5821F}
+.qmark{left:0;width:1080px;top:760px;text-align:center;font-weight:900;font-size:330px;color:#F5821F;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.phone{left:250px;top:250px;width:580px;height:1180px;border-radius:78px;background:#05101F;padding:16px;box-shadow:0 60px 120px -30px rgba(0,0,0,.7),0 0 0 3px #23395C inset}
+.screen{position:relative;width:100%;height:100%;border-radius:64px;overflow:hidden;background:#F7F8FA}
+.bar{position:absolute;left:0;right:0;top:0;height:96px;background:#fff;border-bottom:1px solid #E4E8F0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;z-index:3}
+.url{background:#F1F3F7;border-radius:16px;padding:8px 22px;color:#3A4152;font-size:22px;font-weight:600}
+.notch{position:absolute;left:50%;top:14px;width:150px;height:34px;border-radius:20px;background:#05101F;transform:translateX(-50%);z-index:4}
+.view{position:absolute;left:0;right:0;top:96px;bottom:0;overflow:hidden}
+.view img{position:absolute;left:0;top:0;width:548px}
+.ring{border:6px solid #F5821F;border-radius:22px;box-shadow:0 0 0 9999px rgba(11,31,61,.0)}
+.tap{width:90px;height:90px;border-radius:50%;background:rgba(245,130,31,.35);border:4px solid #F5821F}
+.pill{display:inline-flex;align-items:center;gap:14px;background:#fff;color:#0B1F3D;font-weight:800;font-size:40px;padding:18px 30px;border-radius:999px;box-shadow:0 20px 40px -18px rgba(0,0,0,.5);white-space:nowrap}
+.pill.or{background:#F5821F;color:#fff}
+.big{font-weight:900;letter-spacing:-.03em;white-space:nowrap}
+#cap{position:absolute;left:70px;right:70px;top:1480px;text-align:center;font-weight:900;font-size:64px;line-height:1.12;letter-spacing:-.02em;text-shadow:0 6px 24px rgba(0,0,0,.45)}
+#cap .w{opacity:.55;transition:none}
+#cap .w.on{opacity:1}
+#cap .w.now{color:#F5821F;opacity:1}
+.disc{font-size:24px;color:#B9C3DA;font-weight:600}
+.end{left:0;width:1080px;text-align:center}
+
+.hdr{left:0;width:1080px;text-align:center;font-weight:900;letter-spacing:-.035em;line-height:1.02}
+.bin{top:330px;width:450px;text-align:center}
+.binlbl{display:inline-block;white-space:nowrap;font-weight:900;font-size:38px;padding:16px 30px;border-radius:22px;letter-spacing:.02em}
+.bin.l .binlbl{background:#F5821F;color:#fff}
+.bin.r .binlbl{background:#fff;color:#0B1F3D}
+.chip{width:450px;display:flex;align-items:center;gap:18px;background:rgba(255,255,255,.1);border:3px solid rgba(255,255,255,.22);border-radius:24px;padding:16px 22px;font-weight:800;font-size:38px;white-space:nowrap}
+.chip .e{font-size:50px}
+.card{left:260px;top:860px;width:560px;height:560px;border-radius:56px;background:#fff;color:#0B1F3D;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 60px 120px -30px rgba(0,0,0,.7)}
+.card .e{font-size:250px;line-height:1.1}
+.card .t{font-weight:900;font-size:58px;letter-spacing:-.02em}
+.stamp{left:0;width:1080px;top:1100px;text-align:center}
+.stamp div{display:inline-block;font-weight:900;font-size:76px;color:#fff;background:#F5821F;padding:14px 40px;border-radius:20px;border:6px solid #fff;box-shadow:0 20px 40px -10px rgba(0,0,0,.5)}
+.opt{left:570px;width:450px}
+.opt .pill{width:450px;justify-content:center;font-size:36px}
+</style></head>
+<body><div id="stage"></div>
+<script src="words.js"></script>
+<script>
+const P = 0.3, TOTAL = 30.0;
+const stage = document.getElementById('stage');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const k = (t, a, b) => clamp((t - a) / (b - a));
+const oc = (p) => 1 - Math.pow(1 - p, 3);
+const ob = (p) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+const io = (p) => (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const lerp = (a, b, p) => a + (b - a) * p;
+const el = (cls, html = '', parent = stage, style = {}) => { const n = document.createElement('div'); n.className = cls; n.innerHTML = html; Object.assign(n.style, style); parent.append(n); return n; };
+const W = (word, nth = 0) => { const hits = WORDS.filter((w) => w[0].toLowerCase().replace(/[^\wà-ü0-9]/g, '') === word); return (hits[nth] || hits[0])[1] + P; };
+const pop = (n, t, at, o = {}) => { const p0 = k(t, at, at + (o.dur || .45)); const p = (o.back === false ? oc : ob)(p0); n.style.opacity = clamp(p0 * 1.8); n.style.transform = `${o.base || ''} translate(${(o.x || 0) * (1 - p)}px,${(o.y ?? 50) * (1 - p)}px) scale(${o.s != null ? o.s + (1 - o.s) * p : 1})`; return p0; };
+const out = (n, t, at, d = .3) => { const p = k(t, at, at + d); if (p > 0) { n.style.opacity = Math.min(+n.style.opacity, 1 - p); } return p; };
+const show = (n, on) => (n.style.display = on ? (n.dataset.d || 'block') : 'none');
+
+// ---------- GANCHO ----------
+const hook = el('abs hdr', '<span>Quem</span> <span class="or">PAGA</span><br><span>o quê?</span>', stage, { top: '560px', fontSize: '170px' });
+const hw = [...hook.querySelectorAll('span')];
+const ORB = ['🎨', '🧹', '🧾', '🛡️', '🖌️', '🧻'].map((e) => el('abs', e, stage, { fontSize: '110px', left: '0', top: '0', zIndex: 0 }));
+hook.style.zIndex = 2;
+const sub = el('abs end', '<div class="disc" style="font-size:52px;color:#fff;font-weight:800;line-height:1.25">O que já está incluído<br>no preço da</div><img src="../../assets/logo.png" style="width:560px;margin-top:26px;filter:brightness(0) invert(1)">', stage, { top: '980px' });
+
+// ---------- CAIXAS ----------
+const binL = el('abs bin l', '<div class="binlbl">✅ INCLUÍDO</div>', stage, { left: '60px' });
+const binR = el('abs bin r', '<div class="binlbl">🎨 VOCÊ ESCOLHE</div>', stage, { left: '570px' });
+const ITEMS = [
+  { e: '🛡️', t: 'Plástico e fita', s: 'Proteção', in: 'plástico', go: 'incluído', side: 'L', slot: 0 },
+  { e: '🧹', t: 'Limpeza final', s: 'Limpeza', in: 'a', go: 'incluída', side: 'L', slot: 1, nth: 2 },
+  { e: '🧾', t: 'IVA', s: 'IVA', in: 'e', go: 'também', side: 'L', slot: 2, nth: 3 },
+  { e: '🎨', t: 'Tinta', s: 'Tinta', in: 'e', go: 'escolhe', side: 'R', slot: 0, nth: 4 },
+];
+for (const it of ITEMS) {
+  it.card = el('abs card', `<div class="e">${it.e}</div><div class="t">${it.t}</div>`);
+  it.chip = el('abs chip', `<span class="e">${it.e}</span><span>${it.t}</span>`, stage, { left: it.side === 'L' ? '60px' : '570px', top: 470 + it.slot * 118 + 'px' });
+  it.chip.dataset.d = 'flex'; it.card.dataset.d = 'flex';
+}
+ITEMS[0].tIn = W('plástico') - .15; ITEMS[1].tIn = W('limpeza') - .25; ITEMS[2].tIn = W('iva') - .3; ITEMS[3].tIn = W('tinta') - .3;
+ITEMS[0].tGo = W('incluído', 1) - .05; ITEMS[1].tGo = W('incluída') - .05; ITEMS[2].tGo = W('também') - .05; ITEMS[3].tGo = W('escolhe') - .05;
+const stamp = el('abs stamp', '<div>INCLUÍDO ✅</div>');
+const stampP = el('abs stamp', '<div style="font-size:50px">Em todos os planos</div>', stage, { top: '1230px' });
+const opt1 = el('abs opt', '<div class="pill or">🎨 Pintura360 fornece</div>', stage, { top: '600px' });
+const opt2 = el('abs opt', '<div class="pill">🏠 Você fornece</div>', stage, { top: '718px' });
+const menos = el('abs opt', '<div class="pill" style="background:#1E9E5A;color:#fff">💶 e paga menos</div>', stage, { top: '836px' });
+
+// ---------- FIM ----------
+const endLogo = el('abs end', '<img src="../../assets/logo.png" style="width:640px;filter:brightness(0) invert(1)">', stage, { top: '400px' });
+const endT1 = el('abs end big', 'Veja o preço<br><span class="or">na hora</span>', stage, { top: '640px', fontSize: '104px', lineHeight: '1.05' });
+const endT2 = el('abs end', '<div class="pill or" style="font-size:64px;padding:28px 54px">👆 Link na bio</div>', stage, { top: '1010px' });
+const endT3 = el('abs end', '<div style="font-size:42px;font-weight:800;color:#B9C3DA">pintura360.pt</div><div class="disc" style="margin-top:18px">Valores indicativos, confirmados após validação do serviço.</div>', stage, { top: '1200px' });
+
+// ---------- LEGENDAS ----------
+const cap = el('', '', stage); cap.id = 'cap'; cap.style.top = '1560px';
+const LINES = [[0, 3], [4, 7], [8, 13], [14, 18], [19, 23], [24, 28], [29, 33], [34, 37], [38, 38], [39, 41], [42, 46], [47, 49], [50, 51], [52, 54], [55, 60], [61, 65], [66, 67], [68, 72]];
+function caption(T) {
+  const t = T - P;
+  const li = LINES.findIndex(([a, b], i) => t >= WORDS[a][1] - .05 && (i === LINES.length - 1 || t < WORDS[LINES[i + 1][0]][1] - .05));
+  if (li < 0 || t > 27.6) { cap.innerHTML = ''; return; }
+  const [a, b] = LINES[li];
+  cap.innerHTML = WORDS.slice(a, b + 1).map((w, j) => { const i = a + j; const cls = t >= w[1] && t < (WORDS[i + 1] ? WORDS[i + 1][1] : 99) ? 'now' : t >= w[1] ? 'on' : ''; return `<span class="w ${cls}">${w[0]}</span>`; }).join(' ');
+}
+
+window.TOTAL = TOTAL;
+window.renderAt = (T) => {
+  const endAt = W('veja') - .1;
+  // GANCHO: grande no centro, depois sobe para o topo
+  hw.forEach((s, i) => pop(s, T, [0.05, W('paga') - .05, W('o') - .05][i], { y: 70, s: .6, dur: .35 }));
+  const up = io(k(T, W('vamos') - .1, W('vamos') + .5));
+  hook.style.top = lerp(560, 110, up) + 'px';
+  hook.style.fontSize = lerp(170, 92, up) + 'px';
+  show(hook, T < endAt + .3); hook.style.opacity = 1 - k(T, endAt, endAt + .25);
+  // Ícones a orbitar no gancho
+  const oIn = oc(k(T, .3, 1.0)), oOut = k(T, W('vamos') - .2, W('vamos') + .2);
+  ORB.forEach((n, i) => {
+    const a = T * 1.1 + i * Math.PI / 3, r = 470;
+    show(n, oOut < 1);
+    n.style.left = 540 - 55 + Math.cos(a) * r * oIn + 'px';
+    n.style.top = 735 - 60 + Math.sin(a) * r * 1.05 * oIn + 'px';
+    n.style.opacity = .85 * oIn * (1 - oOut);
+    n.style.transform = `scale(${.6 + .4 * oIn})`;
+  });
+  // Subtítulo "O que já está incluído no preço da Pintura360"
+  const sIn = W('vamos') + .1, sOut = W('plástico') - .35;
+  show(sub, T > sIn - .01 && T < sOut + .3); pop(sub, T, sIn, { y: 60, s: .85 }); out(sub, T, sOut, .25);
+  // Caixas
+  [binL, binR].forEach((b, i) => { show(b, T > W('incluído') - .01 && T < endAt + .3); pop(b, T, W('incluído') + i * .2, { y: -50, s: .7 }); out(b, T, endAt, .25); });
+  // Itens
+  for (const it of ITEMS) {
+    const fly = io(k(T, it.tGo, it.tGo + .55));
+    const cardOn = T > it.tIn - .01 && fly < 1;
+    show(it.card, cardOn);
+    if (cardOn) {
+      const p0 = k(T, it.tIn, it.tIn + .5), p = ob(p0);
+      const tx = (it.side === 'L' ? 60 + 225 : 570 + 225) - 540, ty = 470 + it.slot * 118 + 45 - 1140;
+      const wob = Math.sin((T - it.tIn) * 7) * 3 * (1 - fly);
+      it.card.style.opacity = clamp(p0 * 2);
+      it.card.style.transform = `translate(${tx * fly}px,${ty * fly + 120 * (1 - p)}px) scale(${(.5 + .5 * p) * (1 - .82 * fly)}) rotate(${wob}deg)`;
+    }
+    const cIn = it.tGo + .45;
+    show(it.chip, T > cIn && T < endAt + .3); pop(it.chip, T, cIn, { y: 0, s: 1.25, dur: .3 }); out(it.chip, T, endAt, .25);
+  }
+  // Carimbo "INCLUÍDO" na proteção
+  const st = W('incluído', 1) - .1;
+  show(stamp, T > st && T < W('planos') + .6); pop(stamp, T, st, { y: 0, s: 2.2, dur: .3, back: false }); out(stamp, T, W('planos') + .3, .25);
+  show(stampP, T > W('todos') - .1 && T < W('planos') + .6); pop(stampP, T, W('todos') - .1, { y: 30 }); out(stampP, T, W('planos') + .3, .25);
+  // Opções da tinta
+  [[opt1, W('pintura360', 1) - .1], [opt2, W('fornece', 1) - .1], [menos, W('paga', 1) - .1]].forEach(([n, a]) => { show(n, T > a - .01 && T < endAt + .3); pop(n, T, a, { x: 80, y: 0 }); out(n, T, endAt, .25); });
+  if (T > W('menos') - .1 && T < endAt) menos.firstChild.style.transform = `scale(${1 + Math.max(0, Math.sin((T - W('menos')) * 6)) * .06})`;
+  // FIM
+  [endLogo, endT1, endT2, endT3].forEach((n, i) => { show(n, T > endAt - .01); pop(n, T, endAt + [0, .2, W('link') - endAt - .15, W('link') - endAt + .3][i], { y: 60, s: .8 }); });
+  if (T > W('link') + .6) endT2.firstChild.style.transform = `scale(${1 + Math.max(0, Math.sin((T - W('link')) * 5)) * .05})`;
+  caption(T);
+};
+const ready = () => Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => (i.onload = i.onerror = r))));
+Promise.all([document.fonts.ready, ready()]).then(() => { window.renderAt(0); window.READY = true; });
+</script></body></html>
