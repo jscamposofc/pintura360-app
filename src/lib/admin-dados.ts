@@ -1,4 +1,5 @@
 import "server-only";
+import { normalizarTexto } from "./normalizar-texto";
 
 // Tipos e utilitários partilhados pelas páginas do painel de gestão.
 
@@ -51,11 +52,22 @@ export type Pedido = {
   consent_marketing: boolean;
   status: Estado;
   profissional_id: number | null;
+  sinal_checkout_session_id: string | null;
+  sinal_payment_intent_id: string | null;
+  sinal_metodo: string | null;
+  sinal_pago_em: string | null;
+  restante_checkout_session_id: string | null;
+  restante_payment_intent_id: string | null;
+  restante_metodo: string | null;
+  restante_pago_em: string | null;
+  repasse_autorizado_em: string | null;
+  repasse_stripe_transfer_id: string | null;
 };
 
 export type Profissional = {
   id: number;
   created_at: string;
+  user_id: string;
   nome: string;
   empresa: string | null;
   nif: string;
@@ -70,6 +82,8 @@ export type Profissional = {
   portfolio_link: string | null;
   comprovativo_path: string | null;
   status: "pendente" | "aprovado" | "rejeitado";
+  stripe_account_id: string | null;
+  stripe_transfers_ativo: boolean;
 };
 
 export type Evento = { id: number; created_at: string; tipo: string; descricao: string };
@@ -81,6 +95,14 @@ export const DIVISAO_LABELS: Record<string, string> = {
 
 export const METODO_LABELS: Record<string, string> = {
   mbway: "MB WAY", multibanco: "Multibanco", cartao: "Cartão", klarna: "Klarna",
+};
+
+// Métodos reais do sinal/restante (sinal_metodo / restante_metodo), com os
+// nomes tal como o Stripe os devolve nos webhooks, mais "transferencia" (IBAN
+// da Pintura360, fora do Stripe, confirmado manualmente pelo admin).
+export const METODO_PAGAMENTO_LABELS: Record<string, string> = {
+  card: "Cartão", multibanco: "Multibanco", mb_way: "MB WAY", klarna: "Klarna",
+  transferencia: "Transferência bancária",
 };
 
 export const PLANO_LABELS: Record<string, string> = {
@@ -111,17 +133,13 @@ export function telefoneWa(tel: string): string {
   return d.replace(/^00/, "");
 }
 
-export function normalizar(s: string): string {
-  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
-}
-
 // Parceiros aprovados que cobrem a localidade do pedido (concelho), depois os do mesmo distrito.
 export function sugerirParceiros(p: Pedido, aprovados: Profissional[]) {
-  const loc = normalizar(p.concelho ?? "");
+  const loc = normalizarTexto(p.concelho ?? "");
   return aprovados
     .map((pro) => {
-      const cobre = pro.concelhos.some((c) => normalizar(c) === loc);
-      const mesmoDistrito = !!p.distrito && normalizar(pro.distrito) === normalizar(p.distrito);
+      const cobre = pro.concelhos.some((c) => normalizarTexto(c) === loc);
+      const mesmoDistrito = !!p.distrito && normalizarTexto(pro.distrito) === normalizarTexto(p.distrito);
       return { pro, score: cobre ? 2 : mesmoDistrito ? 1 : 0 };
     })
     .sort((a, b) => b.score - a.score || (a.pro.empresa || a.pro.nome).localeCompare(b.pro.empresa || b.pro.nome));

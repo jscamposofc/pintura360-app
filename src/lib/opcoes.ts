@@ -1,5 +1,7 @@
 // Opções do questionário (textos exatamente como no site original).
 
+import { normalizarTexto } from "./normalizar-texto";
+
 export const DIVISOES = [
   { key: "quartos", label: "Quartos" },
   { key: "salas", label: "Salas de Estar / Jantar" },
@@ -38,7 +40,7 @@ export const ELEVADOR = [
   { value: "N/A", label: "Não aplicável" },
 ] as const;
 
-export const METODOS_PAGAMENTO = ["mbway", "multibanco", "cartao", "klarna"] as const;
+export const METODOS_PAGAMENTO = ["mbway", "multibanco", "cartao", "klarna", "transferencia"] as const;
 export type MetodoPagamento = (typeof METODOS_PAGAMENTO)[number];
 
 // Concelhos sugeridos no campo "Localidade" — servem para sugerir os
@@ -52,13 +54,9 @@ export const CONCELHOS: Record<string, "Lisboa" | "Setúbal"> = {
   Seixal: "Setúbal", Sesimbra: "Setúbal", Setúbal: "Setúbal", Alcochete: "Setúbal",
 };
 
-export function normalizar(s: string): string {
-  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
-}
-
 export function distritoDe(localidade: string): string | null {
-  const n = normalizar(localidade);
-  const hit = Object.entries(CONCELHOS).find(([c]) => normalizar(c) === n);
+  const n = normalizarTexto(localidade);
+  const hit = Object.entries(CONCELHOS).find(([c]) => normalizarTexto(c) === n);
   return hit ? hit[1] : null;
 }
 

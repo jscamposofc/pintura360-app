@@ -5,7 +5,9 @@ import { BUCKET_FOTOS } from "@/lib/storage";
 import { getSessao, destinoDe } from "@/lib/conta";
 import { sair } from "@/lib/actions/contas";
 import { aceitarPedido } from "@/lib/actions/parceiro-pedidos";
+import { iniciarOnboardingStripe } from "@/lib/actions/connect";
 import { euros, valorParceiro } from "@/lib/admin-dados";
+import { normalizarTexto } from "@/lib/normalizar-texto";
 import FormInscricao from "@/components/FormInscricao";
 
 export const metadata = { title: "Área de parceiro — Pintura360" };
@@ -42,7 +44,7 @@ const fmt = new Intl.DateTimeFormat("pt-PT", { timeZone: "Europe/Lisbon", day: "
 export default async function AreaParceiro({
   searchParams,
 }: {
-  searchParams: Promise<{ bemvindo?: string; inscrito?: string; erro?: string; aceite?: string }>;
+  searchParams: Promise<{ bemvindo?: string; inscrito?: string; erro?: string; aceite?: string; stripe?: string; aviso_comprovativo?: string }>;
 }) {
   const sp = await searchParams;
   const sessao = await getSessao();
@@ -52,7 +54,7 @@ export default async function AreaParceiro({
   const supabase = createAdminClient();
   const { data: pro } = await supabase
     .from("profissionais")
-    .select("id, nome, empresa, status, distrito, concelhos, servicos, created_at")
+    .select("id, nome, empresa, status, distrito, concelhos, servicos, created_at, stripe_account_id, stripe_transfers_ativo")
     .eq("user_id", sessao.id)
     .maybeSingle();
 
@@ -74,7 +76,9 @@ export default async function AreaParceiro({
       .eq("status", "publicado")
       .order("created_at", { ascending: false });
     disponiveis = ((publicados ?? []) as Disponivel[]).filter(
-      (p) => p.distrito === pro.distrito || pro.concelhos.includes(p.concelho)
+      (p) =>
+        normalizarTexto(p.distrito ?? "") === normalizarTexto(pro.distrito ?? "") ||
+        pro.concelhos.some((c: string) => normalizarTexto(c) === normalizarTexto(p.concelho))
     );
     const todas = [...trabalhos, ...disponiveis].flatMap((t) => [...(t.fotos ?? []), ...(t.fotos_admin ?? [])]);
     if (todas.length) {
@@ -106,6 +110,8 @@ export default async function AreaParceiro({
         {sp.erro === "ja_aceite" && <div className="conta-erro">Esse pedido já foi aceite por outro profissional entretanto.</div>}
         {sp.erro && sp.erro !== "ja_aceite" && <div className="conta-erro">Não foi possível submeter a inscrição. Verifique os dados (NIF com 9 dígitos, pelo menos um serviço) e tente novamente.</div>}
         {sp.aceite && <div className="conta-ok">Pedido aceite! Já tem os contactos do cliente em &quot;Os meus trabalhos&quot;.</div>}
+        {sp.stripe === "ativo" && <div className="conta-ok">Conta de pagamentos configurada com sucesso — já pode receber repasses.</div>}
+        {sp.stripe === "incompleto" && <div className="conta-erro">A configuração da conta de pagamentos ainda não ficou completa. Pode continuar mais tarde.</div>}
 
         {!pro && (
           <>
@@ -131,6 +137,14 @@ export default async function AreaParceiro({
             </div>
             <h3>{sp.inscrito ? "Inscrição recebida — obrigado!" : "A sua inscrição está em análise"}</h3>
             <p>A nossa equipa está a verificar os seus dados (NIF, experiência e comprovativo). Normalmente demora até 48 horas. Quando for aprovado, os trabalhos atribuídos aparecem aqui.</p>
+            {sp.inscrito && sp.aviso_comprovativo && (
+              <div className="conta-info">
+                {sp.aviso_comprovativo === "formato"
+                  ? "Não foi possível aceitar o ficheiro de comprovativo enviado (verifique se é PDF, JPG ou PNG e até 5 MB)."
+                  : "Não foi possível enviar o ficheiro de comprovativo neste momento."}{" "}
+                A sua inscrição foi registada normalmente — pode reenviar o comprovativo mais tarde ou contactar-nos pelo WhatsApp.
+              </div>
+            )}
             <a className="btn btn-outline-navy" href="https://wa.me/351928358968?text=Ol%C3%A1!%20Inscrevi-me%20como%20parceiro%20Pintura360." target="_blank" rel="noopener noreferrer">Falar connosco no WhatsApp</a>
           </div>
         )}
@@ -146,6 +160,16 @@ export default async function AreaParceiro({
         {pro?.status === "aprovado" && (
           <>
             <div className="conta-ok">✓ Parceiro verificado · Zona: {pro.concelhos.join(", ")}</div>
+
+            {!pro.stripe_transfers_ativo && (
+              <div className="conta-estado-box" style={{ marginBottom: 24 }}>
+                <h3 style={{ marginTop: 0 }}>Configurar conta de pagamentos</h3>
+                <p className="conta-nota">Para receber os repasses dos trabalhos, precisa de configurar uma conta Stripe (leva 2 minutos). Sem isto, não conseguimos transferir o seu dinheiro quando um trabalho for pago e concluído.</p>
+                <form action={iniciarOnboardingStripe}>
+                  <button type="submit" className="btn btn-orange">{pro.stripe_account_id ? "Continuar configuração" : "Configurar agora"}</button>
+                </form>
+              </div>
+            )}
 
             <h3 className="conta-h3">Pedidos disponíveis na sua zona</h3>
             {disponiveis.length === 0 ? (

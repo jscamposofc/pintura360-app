@@ -20,18 +20,17 @@ export default async function AdminSetup({
     <div className="adm-login">
       <div className="adm-login-card">
           <img src="/logo.png" alt="Pintura360" />
-          <h1>Recuperar palavra-passe</h1>
+          <h1>Acesso de administrador</h1>
           <p>
             Cria a conta do proprietário ou define uma nova palavra-passe, se se tiver esquecido. Precisa do
-            token de configuração (Vercel → projeto pintura360-app → Settings → Environment Variables →
-            ADMIN_SETUP_TOKEN).
+            token de configuração — se não o tiver à mão, contacte quem configurou o site para o obter.
           </p>
           {sp.erro && <div className="alert alert-error">{MENSAGENS[sp.erro] ?? "Erro desconhecido."}</div>}
           <form action={criarContaAdmin}>
             <div className="field">
               <label>Token de configuração</label>
               <input type="password" name="token" required />
-              <p className="hint">Copie o valor de ADMIN_SETUP_TOKEN no Vercel.</p>
+              <p className="hint">O token de configuração do sistema.</p>
             </div>
             <div className="field">
               <label>Email</label>

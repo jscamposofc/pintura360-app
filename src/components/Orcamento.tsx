@@ -15,6 +15,7 @@ import {
   type DivisaoKey,
 } from "@/lib/opcoes";
 import { confirmarFotos, criarPedido, guardarPreferenciasPagamento } from "@/lib/actions/pedidos";
+import { criarCheckoutSinal } from "@/lib/actions/pagamentos";
 import { createBrowserClient } from "@/lib/supabase/browser";
 import { BUCKET_FOTOS } from "@/lib/storage";
 import { downloadPlanPDF, downloadQuotePDF, type ResumoPedido } from "@/lib/pdf";
@@ -23,8 +24,13 @@ const TOTAL_STEPS = 9;
 const MIN_PHOTOS_RECOMMENDED = 3;
 const MAX_PHOTOS = 12;
 const MAX_PHOTO_SIZE = 10 * 1024 * 1024;
-const STRIPE_PAYMENT_LINK = process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK ?? "";
 const PENDING_KEY = "p360_pending_lead";
+// Rascunho do questionário, para não se perder o progresso ao recarregar a
+// página por engano. Fica em sessionStorage (não localStorage) de propósito:
+// não deve sobreviver a uma sessão de navegador diferente, só a um
+// recarregamento/engano dentro da mesma aba.
+const WIZARD_DRAFT_KEY = "p360_wizard_draft";
+const PINTURA360_IBAN = process.env.NEXT_PUBLIC_PINTURA360_IBAN ?? "";
 
 const TIER_LABELS_PT: Record<Plano, string> = { essencial: "🟢 Essencial", recomendado: "⭐ Recomendado", premium: "🟡 Premium" };
 
@@ -33,6 +39,33 @@ type Fase = "slider" | "wizard" | "confirm" | "success";
 type Registo = ResumoPedido & { id: number; prazo: string; telefone: string; divisoes: Record<string, number> };
 
 const emptyRooms = () => Object.fromEntries(DIVISOES.map((d) => [d.key, 0])) as Record<DivisaoKey, number>;
+
+// Campos do questionário gravados em sessionStorage para recuperar o
+// progresso. Não inclui fotografias (não podem ser guardadas assim) nem os
+// dados da fase de confirmação/pagamento (essa fase já tem o pedido gravado
+// no servidor, com a referência P360).
+type WizardDraft = {
+  step: number;
+  tipo: TipoServico;
+  materiais: Materiais;
+  area: number;
+  rooms: Record<DivisaoKey, number>;
+  codigoPostal: string;
+  localidade: string;
+  morada: string;
+  andar: string;
+  elevador: string;
+  prazo: string;
+  dataPreferencial: string;
+  condicao: string;
+  ocupacao: string;
+  nome: string;
+  email: string;
+  telefone: string;
+  privacy: boolean;
+  marketing: boolean;
+  plano: Plano | null;
+};
 
 // Reduz as fotografias do telemóvel (até ~1920px, JPEG) antes do envio.
 async function comprimir(file: File): Promise<Blob> {
@@ -97,6 +130,7 @@ export default function Orcamento() {
   const [marketing, setMarketing] = useState(false);
   const [website, setWebsite] = useState("");
   const [plano, setPlano] = useState<Plano | null>(null);
+  const [restaurado, setRestaurado] = useState(false);
 
   // Envio
   const [aEnviar, setAEnviar] = useState(false);
@@ -109,6 +143,8 @@ export default function Orcamento() {
   const [nifAberto, setNifAberto] = useState(false);
   const [nif, setNif] = useState("");
   const [metodo, setMetodo] = useState("mbway");
+  const [aProcessarPagamento, setAProcessarPagamento] = useState(false);
+  const [erroPagamento, setErroPagamento] = useState("");
 
   const photoInput = useRef<HTMLInputElement>(null);
   const nifInput = useRef<HTMLInputElement>(null);
@@ -140,6 +176,76 @@ export default function Orcamento() {
 
   useEffect(() => () => fotos.forEach((f) => URL.revokeObjectURL(f.url)), []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Restaura o progresso do questionário, se houver um rascunho guardado
+  // (ex.: a página foi recarregada por engano a meio do preenchimento).
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("paid") === "1") return; // está a regressar de um pagamento concluído — não aplicável
+      const raw = sessionStorage.getItem(WIZARD_DRAFT_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw) as Partial<WizardDraft>;
+      if (!d || typeof d.step !== "number" || d.step < 1) return;
+      // Restauração única de um rascunho salvo ao montar o componente (não é
+      // sincronização contínua com um sistema externo) — suprime o aviso.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (d.tipo) setTipo(d.tipo);
+      if (d.materiais) setMateriais(d.materiais);
+      if (typeof d.area === "number") setArea(d.area);
+      if (d.rooms) setRooms((r) => ({ ...r, ...d.rooms }));
+      setCodigoPostal(d.codigoPostal ?? "");
+      setLocalidade(d.localidade ?? "");
+      setMorada(d.morada ?? "");
+      setAndar(d.andar ?? "");
+      if (d.elevador) setElevador(d.elevador);
+      setPrazo(d.prazo ?? "");
+      setDataPreferencial(d.dataPreferencial ?? "");
+      setCondicao(d.condicao ?? "");
+      setOcupacao(d.ocupacao ?? "");
+      setNome(d.nome ?? "");
+      setEmail(d.email ?? "");
+      setTelefone(d.telefone ?? "");
+      setPrivacy(!!d.privacy);
+      setMarketing(!!d.marketing);
+      setPlano(d.plano ?? null);
+      setStep(Math.min(d.step, TOTAL_STEPS));
+      setFase("wizard");
+      setRestaurado(true);
+    } catch {
+      /* ignorado — sem rascunho válido, começa do zero normalmente */
+    }
+  }, []);
+
+  // Grava o progresso do questionário a cada alteração, enquanto o utilizador
+  // está no questionário (fase "wizard"). É limpo depois de um envio bem
+  // sucedido (em submeter()) ou ao escolher "Recomeçar".
+  useEffect(() => {
+    if (fase !== "wizard") return;
+    const draft: WizardDraft = {
+      step, tipo, materiais, area, rooms, codigoPostal, localidade, morada, andar,
+      elevador, prazo, dataPreferencial, condicao, ocupacao, nome, email, telefone,
+      privacy, marketing, plano,
+    };
+    try { sessionStorage.setItem(WIZARD_DRAFT_KEY, JSON.stringify(draft)); } catch { /* ignorado */ }
+  }, [
+    fase, step, tipo, materiais, area, rooms, codigoPostal, localidade, morada, andar,
+    elevador, prazo, dataPreferencial, condicao, ocupacao, nome, email, telefone,
+    privacy, marketing, plano,
+  ]);
+
+  // "Recomeçar": descarta o rascunho e volta ao estado inicial do questionário.
+  function recomecarWizard() {
+    try { sessionStorage.removeItem(WIZARD_DRAFT_KEY); } catch { /* ignorado */ }
+    setRestaurado(false);
+    setStep(1);
+    setRooms(emptyRooms());
+    setCodigoPostal(""); setLocalidade(""); setMorada(""); setAndar(""); setElevador("Sim");
+    setPrazo(""); setDataPreferencial(""); setCondicao(""); setOcupacao("");
+    setNome(""); setEmail(""); setTelefone(""); setPrivacy(false); setMarketing(false);
+    setPlano(null);
+    setFase("slider");
+  }
+
   function startFullWizard() {
     setPlano(quickTier);
     setStep(1);
@@ -153,7 +259,9 @@ export default function Orcamento() {
     else if (n === 6) ok = !!ocupacao;
     else if (n === 8) {
       const emailOk = email.trim() === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-      ok = nome.trim().length >= 2 && telefone.replace(/\D/g, "").length >= 9 && emailOk && privacy;
+      const telDigitos = telefone.replace(/\D/g, "");
+      const telefoneOk = telDigitos.length >= 9 && telDigitos.length <= 15 && !/^(\d)\1+$/.test(telDigitos);
+      ok = nome.trim().length >= 2 && telefoneOk && emailOk && privacy;
     } else if (n === 9) ok = !!plano;
     setErroStep(ok ? null : n);
     return ok;
@@ -253,6 +361,7 @@ export default function Orcamento() {
         divisoes: Object.fromEntries(Object.entries(rooms).filter(([, v]) => v > 0)),
       };
       try { localStorage.setItem(PENDING_KEY, JSON.stringify(r)); } catch { /* ignorado */ }
+      try { sessionStorage.removeItem(WIZARD_DRAFT_KEY); } catch { /* ignorado */ }
       setRegisto(r);
       setFotosFalhadas(falhadas);
       setFase("confirm");
@@ -266,16 +375,33 @@ export default function Orcamento() {
     }
   }
 
-  function aoPagar() {
-    if (!registo) return;
-    void guardarPreferenciasPagamento(registo.id, registo.referencia, nif, metodo);
+  async function aoPagar() {
+    if (!registo || aProcessarPagamento) return;
+    setErroPagamento("");
+    setAProcessarPagamento(true);
+    try {
+      await guardarPreferenciasPagamento(registo.id, registo.referencia, nif, metodo);
+      if (metodo === "transferencia") {
+        setFase("success");
+        setTimeout(scrollTopo, 30);
+        return;
+      }
+      const r = await criarCheckoutSinal(registo.id, registo.referencia);
+      if (!r.ok) {
+        setErroPagamento(r.erro);
+        return;
+      }
+      window.location.href = r.url;
+    } catch (err) {
+      console.error(err);
+      setErroPagamento("Não foi possível iniciar o pagamento. Tente novamente.");
+    } finally {
+      setAProcessarPagamento(false);
+    }
   }
 
   const pct = ((area - AREA_MIN) / (AREA_MAX - AREA_MIN)) * 100;
   const deposito = registo ? calcDeposit(registo.preco) : { agora: 0, depois: 0 };
-  const payHref = registo && STRIPE_PAYMENT_LINK
-    ? `${STRIPE_PAYMENT_LINK}${STRIPE_PAYMENT_LINK.includes("?") ? "&" : "?"}client_reference_id=${encodeURIComponent(registo.referencia)}`
-    : "";
   const stepCls = (n: number, extra = "") =>
     `wiz-step${extra}${step === n ? " active" : ""}${erroStep === n ? " error" : ""}`;
 
@@ -348,6 +474,12 @@ export default function Orcamento() {
 
       {/* ===================== FASE 1 — QUESTIONÁRIO COMPLETO ===================== */}
       <div className={`calc-phase${fase === "wizard" ? " active" : ""}${step === TOTAL_STEPS ? " wizard-wide" : ""}`} id="wizardPhase">
+        {restaurado && (
+          <div className="wiz-restore-banner">
+            <span>Continuamos de onde parou, no passo {step} de {TOTAL_STEPS}.</span>
+            <button type="button" onClick={recomecarWizard}>Recomeçar</button>
+          </div>
+        )}
         <div className="wiz-progress">
           <div className="wiz-progress-bar"><div className="wiz-progress-fill" style={{ width: (step / TOTAL_STEPS) * 100 + "%" }} /></div>
           <span className="wiz-progress-label">Passo {step} de {TOTAL_STEPS}</span>
@@ -491,10 +623,10 @@ export default function Orcamento() {
           {/* STEP 8 — CONTACTO */}
           <div className={stepCls(8)}>
             <p className="wiz-kicker">8. Contacto</p>
-            <h3>Os seus dados <span className="req">*</span></h3>
-            <div className="field"><label htmlFor="nome">Nome completo</label><input id="nome" type="text" autoComplete="name" placeholder="O seu nome completo" value={nome} onChange={(e) => setNome(e.target.value)} /></div>
-            <div className="field"><label htmlFor="email">Email</label><input id="email" type="email" autoComplete="email" placeholder="o.seu@email.com" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-            <div className="field"><label htmlFor="tel">Telefone</label><input id="tel" type="tel" autoComplete="tel" placeholder="+351 ___ ___ ___" value={telefone} onChange={(e) => setTelefone(e.target.value)} /></div>
+            <h3>Os seus dados</h3>
+            <div className="field"><label htmlFor="nome">Nome completo <span className="req">*</span></label><input id="nome" type="text" autoComplete="name" placeholder="O seu nome completo" value={nome} onChange={(e) => setNome(e.target.value)} /></div>
+            <div className="field"><label htmlFor="email">Email <span className="opt">(opcional)</span></label><input id="email" type="email" autoComplete="email" placeholder="o.seu@email.com" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+            <div className="field"><label htmlFor="tel">Telefone <span className="req">*</span></label><input id="tel" type="tel" autoComplete="tel" placeholder="+351 ___ ___ ___" value={telefone} onChange={(e) => setTelefone(e.target.value)} /></div>
             <div className="consent-block">
               <label className="consent-row">
                 <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} />
@@ -693,6 +825,7 @@ export default function Orcamento() {
                   ["multibanco", <img key="i" src="/site/multibanco.svg" alt="" className="mb-icon" />, "Multibanco"],
                   ["cartao", "💳", "Cartão"],
                   ["klarna", <img key="i" src="/site/klarna.png" alt="" className="klarna-row-logo" />, "Klarna"],
+                  ["transferencia", "🏦", "Transferência bancária"],
                 ] as const).map(([v, icon, label]) => (
                   <label className="confirm-method-row" key={v}>
                     <input type="radio" name="metodoPagamento" value={v} checked={metodo === v} onChange={() => setMetodo(v)} />
@@ -701,30 +834,47 @@ export default function Orcamento() {
                   </label>
                 ))}
               </div>
-              <p className="confirm-method-note">A escolha final do método é feita na página segura de pagamento.</p>
 
-              {payHref ? (
-                <>
-                  <a href={payHref} target="_blank" rel="noopener noreferrer" className="btn btn-orange confirm-pay-btn" onClick={aoPagar}>
-                    🔒 Reservar Data — <span>{deposito.agora} €</span>
-                  </a>
-                  <p className="confirm-pay-note">Pagamento seguro · Pode cancelar até 48h antes</p>
-                  <div className="confirm-methods-row">
-                    <span className="confirm-method-chip">💳 Cartão</span>
-                    <span className="confirm-method-chip">MB WAY</span>
-                    <span className="confirm-method-chip confirm-method-chip-svg"><img src="/site/multibanco.svg" alt="Multibanco" className="mb-icon" /></span>
-                    <span className="confirm-method-chip confirm-method-chip-img"><img src="/site/klarna.png" alt="Klarna" className="klarna-chip-logo" /></span>
-                    <span className="confirm-method-chip">🔒 SSL Seguro</span>
-                  </div>
-                </>
-              ) : (
-                <p className="confirm-pay-fallback">
-                  A configurar o pagamento online — entre em contacto por WhatsApp para confirmarmos a reserva diretamente consigo.
-                  <a href={waLink(mensagemWhatsApp(registo))} target="_blank" rel="noopener noreferrer" className="btn btn-orange" style={{ width: "100%", marginTop: 12 }} onClick={aoPagar}>
-                    Confirmar reserva no WhatsApp
-                  </a>
+              {metodo === "transferencia" ? (
+                <p className="confirm-method-note">
+                  Após reservar, mostramos aqui o IBAN da Pintura360 para fazer a transferência. Confirmamos o pagamento manualmente assim que o recebermos.
                 </p>
+              ) : (
+                <p className="confirm-method-note">A escolha final do método é feita na página segura de pagamento.</p>
               )}
+
+              {metodo === "transferencia" && (
+                <div className="confirm-box" style={{ marginTop: 12 }}>
+                  <div className="calc-label">Dados para transferência</div>
+                  {PINTURA360_IBAN ? (
+                    <>
+                      <div className="confirm-pay-row"><span>Titular</span><strong>Pintura360</strong></div>
+                      <div className="confirm-pay-row"><span>IBAN</span><strong>{PINTURA360_IBAN}</strong></div>
+                      <div className="confirm-pay-row"><span>Referência a indicar</span><strong>{registo.referencia}</strong></div>
+                    </>
+                  ) : (
+                    <p className="wiz-sub" style={{ margin: 0 }}>Enviamos-lhe o IBAN e as instruções por WhatsApp/email a seguir à reserva.</p>
+                  )}
+                </div>
+              )}
+
+              {erroPagamento && <p className="confirm-pay-fallback">{erroPagamento}</p>}
+
+              <button type="button" className="btn btn-orange confirm-pay-btn" onClick={aoPagar} disabled={aProcessarPagamento}>
+                {aProcessarPagamento
+                  ? "A processar…"
+                  : metodo === "transferencia"
+                    ? <>🔒 Reservar Data — <span>{deposito.agora} €</span></>
+                    : <>🔒 Pagar e Reservar — <span>{deposito.agora} €</span></>}
+              </button>
+              <p className="confirm-pay-note">Pagamento seguro · Pode cancelar até 48h antes</p>
+              <div className="confirm-methods-row">
+                <span className="confirm-method-chip">💳 Cartão</span>
+                <span className="confirm-method-chip">MB WAY</span>
+                <span className="confirm-method-chip confirm-method-chip-svg"><img src="/site/multibanco.svg" alt="Multibanco" className="mb-icon" /></span>
+                <span className="confirm-method-chip confirm-method-chip-img"><img src="/site/klarna.png" alt="Klarna" className="klarna-chip-logo" /></span>
+                <span className="confirm-method-chip">🔒 SSL Seguro</span>
+              </div>
             </div>
 
             <div className="confirm-side">
