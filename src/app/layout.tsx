@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { GoogleTagManager } from "@next/third-parties/google";
 import "./globals.css";
 import "./site.css";
 import "./extras.css";
@@ -43,7 +44,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <GoogleTagManager gtmId="GTM-M6BD5VNB" />
+      </body>
     </html>
   );
 }

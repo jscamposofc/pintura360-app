@@ -8,6 +8,7 @@ const MENSAGENS: Record<string, string> = {
   curta: "A palavra-passe tem de ter pelo menos 12 caracteres.",
   existe: "Já existe uma conta de administrador. Use /admin/login.",
   falha: "Não foi possível criar a conta. Tente novamente.",
+  bloqueado: "Demasiadas tentativas. Tente novamente dentro de 15 minutos.",
 };
 
 export default async function AdminSetup({

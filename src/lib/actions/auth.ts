@@ -1,9 +1,15 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSessionClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getMembro, primeiraPagina } from "@/lib/membro";
+
+// Limite de tentativas para /admin/setup: no máx. 5 tentativas erradas de
+// token por IP a cada 15 minutos. Ver criarContaAdmin() mais abaixo.
+const JANELA_LIMITE_MS = 15 * 60 * 1000;
+const MAX_TENTATIVAS = 5;
 
 export async function loginAdmin(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -37,9 +43,49 @@ export async function criarContaAdmin(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
 
+  const listaIps = (await headers()).get("x-forwarded-for") ?? "";
+  const ip = listaIps.split(",")[0]?.trim() || "desconhecido";
+  const chave = `admin_setup:${ip}`;
+
+  const admin = createAdminClient();
+  const agora = new Date();
+  const { data: limite } = await admin
+    .from("rate_limit_tentativas")
+    .select("tentativas, atualizado_em")
+    .eq("chave", chave)
+    .maybeSingle();
+
+  const dentroDaJanela =
+    !!limite && agora.getTime() - new Date(limite.atualizado_em).getTime() < JANELA_LIMITE_MS;
+
+  // Já esgotou as tentativas nesta janela de 15 minutos: bloqueia antes de
+  // sequer olhar para o token.
+  if (limite && dentroDaJanela && limite.tentativas >= MAX_TENTATIVAS) {
+    redirect("/admin/setup?erro=bloqueado");
+  }
+
   if (!process.env.ADMIN_SETUP_TOKEN || token !== process.env.ADMIN_SETUP_TOKEN) {
+    if (limite && dentroDaJanela) {
+      await admin
+        .from("rate_limit_tentativas")
+        .update({ tentativas: limite.tentativas + 1, atualizado_em: agora.toISOString() })
+        .eq("chave", chave);
+    } else {
+      // Primeira tentativa errada desta janela (ou a janela anterior já
+      // passou): começa a contagem do zero.
+      await admin
+        .from("rate_limit_tentativas")
+        .upsert(
+          { chave, tentativas: 1, primeira_tentativa: agora.toISOString(), atualizado_em: agora.toISOString() },
+          { onConflict: "chave" }
+        );
+    }
     redirect("/admin/setup?erro=token");
   }
+
+  // Token correto: limpa o contador de tentativas deste IP.
+  await admin.from("rate_limit_tentativas").delete().eq("chave", chave);
+
   if (email !== (process.env.ADMIN_EMAIL ?? "").toLowerCase()) {
     redirect("/admin/setup?erro=email");
   }
@@ -47,7 +93,6 @@ export async function criarContaAdmin(formData: FormData) {
     redirect("/admin/setup?erro=curta");
   }
 
-  const admin = createAdminClient();
   const { error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
   if (!error) redirect("/admin/login?criado=1");
 
