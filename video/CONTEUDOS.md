@@ -130,5 +130,5 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 | N.º | Data | Tema | Pasta | Slides | Publicado |
 |---|---|---|---|---|---|
 | 1 | 2026-12-12 | Quantos m² vai pintar? | `carrosseis/medir-m2` | 7 | 2026-12-12 — https://www.instagram.com/p/Dg2_gfdoeMo/ |
-| 2 | 2026-12-13 | 5 erros que estragam uma pintura | `carrosseis/erros-antes-de-pintar` | 7 | pendente (14/12 ~19h) |
+| 2 | 2026-12-13 | 5 erros que estragam uma pintura | `carrosseis/erros-antes-de-pintar` | 7 | 2026-12-14 — https://www.instagram.com/p/Dg8JFLklyuX/ |
 | — | 2026-12-13 | Apresentação: Somos a Pintura360 (fixar no perfil) | `carrosseis/apresentacao` | 6 | 2026-12-13 — https://www.instagram.com/p/Dg5aky9mNrR/ |
