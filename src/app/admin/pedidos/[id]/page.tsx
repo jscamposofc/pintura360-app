@@ -6,8 +6,9 @@ import {
   adicionarFotosAdmin, atribuirPedido, atualizarEstado, guardarNotas, guardarNotasParceiro,
   publicarPedido, removerAtribuicao, removerFotoAdmin,
 } from "@/lib/actions/admin";
+import { autorizarRepasseParceiro, confirmarTransferenciaManual } from "@/lib/actions/pagamentos";
 import {
-  ESTADOS, METODO_LABELS, ORDEM_ESTADOS, PLANO_LABELS, data, dataHora, divisoesTexto, euros,
+  ESTADOS, METODO_LABELS, METODO_PAGAMENTO_LABELS, ORDEM_ESTADOS, PLANO_LABELS, data, dataHora, divisoesTexto, euros,
   sugerirParceiros, telefoneWa, valorParceiro, type Estado, type Evento, type Pedido, type Profissional,
 } from "@/lib/admin-dados";
 import { exigirMembro, pode } from "@/lib/membro";
@@ -190,13 +191,79 @@ export default async function AdminPedido({ params }: { params: Promise<{ id: st
             )}
           </div>
 
-          <div className="adm-card">
+          <div className="adm-card adm-form">
             <h2>Pagamento</h2>
-            <div className="adm-dl">
+            <div className="adm-dl" style={{ marginBottom: 14 }}>
               <div><span>Método preferido</span><strong>{p.metodo_pagamento ? METODO_LABELS[p.metodo_pagamento] ?? p.metodo_pagamento : "—"}</strong></div>
               <div><span>NIF para fatura</span><strong>{p.nif || "—"}</strong></div>
-              <div><span>Estado</span><strong>{p.status === "pago" || p.status === "concluido" ? "Sinal pago" : "Por pagar"}</strong></div>
             </div>
+
+            <div className="adm-dl" style={{ marginBottom: 10 }}>
+              <div>
+                <span>Sinal (50%)</span>
+                <strong>
+                  {p.sinal_pago_em
+                    ? `Pago ${data(p.sinal_pago_em)} · ${METODO_PAGAMENTO_LABELS[p.sinal_metodo ?? ""] ?? p.sinal_metodo ?? "—"}`
+                    : "Por pagar"}
+                </strong>
+              </div>
+              <div>
+                <span>Restante (50%)</span>
+                <strong>
+                  {p.restante_pago_em
+                    ? `Pago ${data(p.restante_pago_em)} · ${METODO_PAGAMENTO_LABELS[p.restante_metodo ?? ""] ?? p.restante_metodo ?? "—"}`
+                    : "Por pagar"}
+                </strong>
+              </div>
+            </div>
+
+            {podeGerir && (!p.sinal_pago_em || !p.restante_pago_em) && (
+              <div className="adm-actions" style={{ marginBottom: 14 }}>
+                {!p.sinal_pago_em && (
+                  <form action={confirmarTransferenciaManual}>
+                    <input type="hidden" name="id" value={p.id} />
+                    <input type="hidden" name="tipo" value="sinal" />
+                    <button type="submit" className="btn btn-outline-navy">Marcar sinal pago (transferência)</button>
+                  </form>
+                )}
+                {!p.restante_pago_em && (
+                  <form action={confirmarTransferenciaManual}>
+                    <input type="hidden" name="id" value={p.id} />
+                    <input type="hidden" name="tipo" value="restante" />
+                    <button type="submit" className="btn btn-outline-navy">Marcar restante pago (transferência)</button>
+                  </form>
+                )}
+              </div>
+            )}
+
+            <div className="adm-dl" style={{ marginBottom: 10 }}>
+              <div><span>Repasse ao parceiro</span>
+                <strong>
+                  {p.repasse_autorizado_em
+                    ? `Autorizado ${data(p.repasse_autorizado_em)}`
+                    : euros(valorParceiro(p.estimated_price))}
+                </strong>
+              </div>
+            </div>
+
+            {!p.repasse_autorizado_em && (
+              p.sinal_pago_em && p.restante_pago_em ? (
+                podeGerir ? (
+                  atribuido?.stripe_transfers_ativo ? (
+                    <form action={autorizarRepasseParceiro}>
+                      <input type="hidden" name="id" value={p.id} />
+                      <button type="submit" className="btn btn-orange" style={{ width: "100%" }}>Autorizar pagamento ao parceiro</button>
+                    </form>
+                  ) : (
+                    <p className="adm-muted">O parceiro ainda não configurou a conta de pagamentos Stripe — não é possível transferir ainda.</p>
+                  )
+                ) : (
+                  <p className="adm-muted">O seu cargo não permite autorizar repasses.</p>
+                )
+              ) : (
+                <p className="adm-muted">Só disponível quando o sinal e o restante estiverem pagos.</p>
+              )
+            )}
           </div>
         </div>
 

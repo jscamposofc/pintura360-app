@@ -20,7 +20,7 @@ export default function Termos() {
         <p>Os contactos diretos entre cliente e profissional só são partilhados depois de um pedido ser confirmado e atribuído através da plataforma. É proibido contornar a plataforma para negociar diretamente trabalhos originados através da Pintura360 [DETALHAR COMISSÃO/TAXA, SE APLICÁVEL].</p>
 
         <h2>5. Pagamentos</h2>
-        <p>[DESCREVER MODELO DE PAGAMENTO: reserva, comissão por trabalho atribuído, mensalidade, etc. — a definir antes da publicação. Pagamentos serão processados via Stripe.]</p>
+        <p>O pagamento de cada trabalho é dividido em duas partes: um sinal de 50% do valor estimado, a pagar no momento da reserva, e o restante de 50%, a pagar após a conclusão do trabalho. Ambas as partes podem ser pagas através da plataforma de pagamentos Stripe (cartão, Multibanco, MB WAY ou Klarna) ou por transferência bancária direta para a conta da Pintura360, com confirmação manual pela nossa equipa. O valor é entregue ao profissional apenas depois de confirmado o pagamento total (sinal e restante) e após autorização expressa da Pintura360.</p>
 
         <h2>6. Responsabilidade</h2>
         <p>A execução do serviço de pintura é da exclusiva responsabilidade do profissional atribuído. A Pintura360 atua como intermediária e facilitadora do processo, [DETALHAR GARANTIAS OFERECIDAS, SE APLICÁVEL].</p>
