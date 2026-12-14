@@ -4,7 +4,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getSessao, destinoDe } from "@/lib/conta";
 import { associarPedido, sair } from "@/lib/actions/contas";
 
-export const metadata = { title: "A minha área — Pintura360" };
+export const metadata = {
+  title: "A minha área — Pintura360",
+  description:
+    "Área reservada para clientes Pintura360 acompanharem o estado dos seus pedidos de orçamento, do primeiro contacto à conclusão do serviço.",
+};
 export const dynamic = "force-dynamic";
 
 // Estados como o cliente os vê (linguagem simples).

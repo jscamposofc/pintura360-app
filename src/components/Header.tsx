@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -45,7 +46,7 @@ export default function Header() {
     <header>
       <nav className="nav">
         <Link href="/#inicio" className="brand">
-          <img src="/logo.png" alt="Pintura360" className="brand-logo-img" />
+          <Image src="/logo.png" alt="Pintura360" className="brand-logo-img" width={700} height={162} priority />
         </Link>
         <div className={`nav-links${open ? " mobile-open" : ""}`}>
           {LINKS.map((l) => (

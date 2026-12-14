@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 // Rodapé do site original (pintura360.pt).
@@ -9,7 +10,7 @@ export default function Footer() {
         <div className="footer-top">
           <div>
             <div className="footer-brand">
-              <img src="/logo.png" alt="Pintura360" className="footer-logo-img" />
+              <Image src="/logo.png" alt="Pintura360" className="footer-logo-img" width={700} height={162} />
             </div>
             <p className="footer-desc">
               Empresa de pintura profissional na Grande Lisboa. Qualidade, confiança e compromisso em cada detalhe.

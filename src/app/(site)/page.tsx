@@ -1,7 +1,31 @@
+import type { Metadata } from "next";
+import Image from "next/image";
 import Orcamento from "@/components/Orcamento";
 import VideoExplicativo from "@/components/VideoExplicativo";
 
 // Página inicial — layout do site original (pintura360.pt).
+
+export const metadata: Metadata = {
+  title: "Pintura360 — Pintura Profissional na Grande Lisboa",
+  description:
+    "Serviço completo de pintura na Grande Lisboa, da preparação à limpeza final. Profissionais experientes, prazos cumpridos e preço justo — peça o seu orçamento grátis.",
+};
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://pintura360.pt";
+
+// Dados estruturados (schema.org) para a Pintura360 ser reconhecida como
+// uma empresa de pintura na Grande Lisboa. "areaServed" reflete só os
+// concelhos com profissionais aprovados de facto (hoje: Lisboa) — atualizar
+// aqui conforme novos concelhos ganharem cobertura real.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "HousePainter",
+  name: "Pintura360",
+  description:
+    "Serviço completo de pintura profissional na Grande Lisboa: preparação, proteção, pintura e limpeza final, com profissionais verificados e preço justo.",
+  areaServed: "Lisboa",
+  url: SITE_URL,
+};
 
 const Check = () => (
   <span className="check"><svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-8" /></svg></span>
@@ -19,6 +43,12 @@ const METODO = [
 export default function Home() {
   return (
     <>
+      {/* Dados estruturados para motores de busca (schema.org) */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
       {/* HERO */}
       <section className="hero" id="inicio" style={{ padding: 0 }}>
         <div className="hero-grid">
@@ -42,8 +72,21 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-visual">
-            <img className="hero-visual-bg" src="/site/hero-bg.jpg" alt="Divisão em processo de pintura" />
-            <img className="hero-badge-img" src="/site/hero-badge.jpg" alt="360° — Cuidado em cada detalhe. Do primeiro contacto à limpeza final, nós tratamos de tudo por si." />
+            <Image
+              className="hero-visual-bg"
+              src="/site/hero-bg.jpg"
+              alt="Divisão em processo de pintura"
+              fill
+              sizes="(max-width: 980px) 100vw, 50vw"
+              priority
+            />
+            <Image
+              className="hero-badge-img"
+              src="/site/hero-badge.jpg"
+              alt="360° — Cuidado em cada detalhe. Do primeiro contacto à limpeza final, nós tratamos de tudo por si."
+              width={1449}
+              height={545}
+            />
           </div>
         </div>
       </section>
@@ -143,7 +186,14 @@ export default function Home() {
                 <li><Check /> Respeito total pelo seu espaço</li>
               </ul>
             </div>
-            <div className="why-photo"><img src="/site/why-photo.jpg" alt="Profissional Pintura360 a pintar uma parede" loading="lazy" /></div>
+            <div className="why-photo">
+              <Image
+                src="/site/why-photo.jpg"
+                alt="Profissional Pintura360 a pintar uma parede"
+                fill
+                sizes="(max-width: 980px) 100vw, 33vw"
+              />
+            </div>
             <div className="why-quote">
               <div className="quote-mark">&ldquo;</div>
               <p>Este espaço está reservado para uma avaliação real de um cliente Pintura360 — ainda não temos nenhuma publicada.</p>

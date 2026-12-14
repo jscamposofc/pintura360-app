@@ -1,8 +1,13 @@
+import Image from "next/image";
 import Link from "next/link";
 import ProcessAnimation from "@/components/ProcessAnimation";
 import VideoExplicativo from "@/components/VideoExplicativo";
 
-export const metadata = { title: "Como Funciona — Pintura360" };
+export const metadata = {
+  title: "Como Funciona — Pintura360",
+  description:
+    "Veja como funciona a contratação de um profissional de pintura na Pintura360: verificação de identidade, atribuição por zona e avaliações reais de clientes.",
+};
 
 export default function ComoFunciona() {
   return (
@@ -97,8 +102,8 @@ export default function ComoFunciona() {
       <section className="section" style={{ background: "#fff", borderTop: "1px solid var(--line)" }}>
         <div className="container">
           <div className="photo-gallery-2">
-            <img src="/fotos/foto-equipa-1.jpg" alt="Profissional Pintura360 a pintar, visto de costas" />
-            <img src="/fotos/hero-divisao-pintura.jpg" alt="Profissional Pintura360 a pintar uma parede cinzenta" />
+            <Image src="/fotos/foto-equipa-1.jpg" alt="Profissional Pintura360 a pintar, visto de costas" width={700} height={933} />
+            <Image src="/fotos/hero-divisao-pintura.jpg" alt="Profissional Pintura360 a pintar uma parede cinzenta" width={1100} height={793} />
           </div>
         </div>
       </section>

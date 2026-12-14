@@ -1,4 +1,8 @@
-export const metadata = { title: "Política de Privacidade — Pintura360" };
+export const metadata = {
+  title: "Política de Privacidade — Pintura360",
+  description:
+    "Saiba como a Pintura360 recolhe, utiliza e protege os dados de clientes e profissionais parceiros, em conformidade com o RGPD.",
+};
 
 export default function Privacidade() {
   return (

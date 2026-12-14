@@ -3,7 +3,11 @@ import { redirect } from "next/navigation";
 import { criarConta, entrar, pedirRecuperacaoPassword } from "@/lib/actions/contas";
 import { destinoDe, getSessao } from "@/lib/conta";
 
-export const metadata = { title: "Entrar ou criar conta — Pintura360" };
+export const metadata = {
+  title: "Entrar ou criar conta — Pintura360",
+  description:
+    "Entre ou crie uma conta Pintura360 como cliente ou como profissional de pintura, para acompanhar os seus pedidos e trabalhos.",
+};
 export const dynamic = "force-dynamic";
 
 type SP = { tipo?: string; modo?: string; erro?: string; email?: string; ref?: string };

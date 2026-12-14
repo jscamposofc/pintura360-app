@@ -1,7 +1,10 @@
 import { Suspense } from "react";
 import RedefinirForm from "./RedefinirForm";
 
-export const metadata = { title: "Redefinir palavra-passe — Pintura360" };
+export const metadata = {
+  title: "Redefinir palavra-passe — Pintura360",
+  description: "Defina uma nova palavra-passe para a sua conta Pintura360.",
+};
 
 export default function RedefinirPage() {
   return (

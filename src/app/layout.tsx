@@ -3,10 +3,32 @@ import "./globals.css";
 import "./site.css";
 import "./extras.css";
 
+const TITULO = "Pintura360 — Pintura Profissional na Grande Lisboa";
+const DESCRICAO =
+  "Pintamos. Cuidamos. Cumprimos. Serviço completo de pintura na Grande Lisboa, do orçamento à limpeza final. Peça já o seu orçamento grátis.";
+
 export const metadata: Metadata = {
-  title: "Pintura360 — Pintura Profissional na Grande Lisboa",
-  description:
-    "Pintamos. Cuidamos. Cumprimos. Serviço completo de pintura na Grande Lisboa, do orçamento à limpeza final. Peça já o seu orçamento grátis.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://pintura360.pt"),
+  title: TITULO,
+  description: DESCRICAO,
+  openGraph: {
+    title: TITULO,
+    description: DESCRICAO,
+    type: "website",
+    images: [
+      {
+        url: "/site/hero-bg.jpg",
+        width: 1100,
+        height: 793,
+        alt: "Divisão em processo de pintura pela Pintura360",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITULO,
+    description: DESCRICAO,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
