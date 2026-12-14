@@ -3,6 +3,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { BUCKET_FOTOS } from "@/lib/storage";
 import { getSessao } from "@/lib/conta";
+import { notificarNovoPedido } from "@/lib/email";
 import {
   AREA_MAX, AREA_MIN, PLANOS, SERVICE_LABELS, TIPOS, calcPrice, getBillableArea,
   type Materiais, type Plano, type TipoServico,
@@ -77,12 +78,14 @@ export async function criarPedido(input: PedidoInput): Promise<CriarPedidoResult
   const dataPref = txt(input.dataPreferencial, 10);
 
   const emailOk = email === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const telDigitos = telefone.replace(/\D/g, "");
+  const telefoneOk = telDigitos.length >= 9 && telDigitos.length <= 15 && !/^(\d)\1+$/.test(telDigitos);
   const valido =
     umDe(tipo, TIPOS) &&
     umDe(plano, PLANOS) &&
     Number.isFinite(area) && area >= AREA_MIN && area <= AREA_MAX &&
     (input.materiais === "pintura360" || input.materiais === "cliente") &&
-    nome.length >= 2 && telefone.replace(/\D/g, "").length >= 9 && emailOk &&
+    nome.length >= 2 && telefoneOk && emailOk &&
     input.consentPrivacidade === true &&
     PRAZOS.some((p) => p.value === prazo) &&
     CONDICOES.some((c) => c.value === condicao) &&
@@ -148,6 +151,11 @@ export async function criarPedido(input: PedidoInput): Promise<CriarPedidoResult
     pedido_id: data.id,
     tipo: "criado",
     descricao: `Pedido criado no site — ${SERVICE_LABELS[tipo]}, ${areaFaturavel} m², plano ${plano}, ${precoEstimado} €`,
+  });
+
+  await notificarNovoPedido({
+    id: data.id, referencia: data.referencia, servico: SERVICE_LABELS[tipo], nome, telefone,
+    concelho: localidade || "—", plano, precoEstimado,
   });
 
   // URLs de envio assinadas: o browser envia as fotografias diretamente para

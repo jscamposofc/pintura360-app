@@ -4,6 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getSessao, destinoDe } from "@/lib/conta";
 import { associarPedido, sair } from "@/lib/actions/contas";
 import { waLink } from "@/lib/opcoes";
+import { calcDeposit } from "@/lib/pricing";
+import PagarRestanteButton from "@/components/PagarRestanteButton";
 
 export const metadata = {
   title: "A minha área — Pintura360",
@@ -27,6 +29,7 @@ const PLANOS: Record<string, string> = { essencial: "Essencial", recomendado: "R
 type Linha = {
   id: number; created_at: string; referencia: string; servico: string; area_faturavel: number | null;
   concelho: string; plano: string | null; estimated_price: number | null; status: string; profissional_id: number | null;
+  sinal_pago_em: string | null; restante_pago_em: string | null;
 };
 
 const fmt = new Intl.DateTimeFormat("pt-PT", { timeZone: "Europe/Lisbon", day: "2-digit", month: "long", year: "numeric" });
@@ -44,7 +47,7 @@ export default async function AreaCliente({
   const supabase = createAdminClient();
   const { data } = await supabase
     .from("pedidos")
-    .select("id, created_at, referencia, servico, area_faturavel, concelho, plano, estimated_price, status, profissional_id")
+    .select("id, created_at, referencia, servico, area_faturavel, concelho, plano, estimated_price, status, profissional_id, sinal_pago_em, restante_pago_em")
     .eq("cliente_id", sessao.id)
     .order("created_at", { ascending: false });
   const pedidos = (data ?? []) as Linha[];
@@ -118,6 +121,13 @@ export default async function AreaCliente({
                         <strong>{e.label}.</strong> {e.desc}
                         {p.profissional_id && nomesPro.get(p.profissional_id) && <> Profissional: <strong>{nomesPro.get(p.profissional_id)}</strong>.</>}
                       </p>
+                      {p.status === "concluido" && p.sinal_pago_em && !p.restante_pago_em && p.estimated_price != null && (
+                        <PagarRestanteButton
+                          pedidoId={p.id}
+                          referencia={p.referencia}
+                          valor={calcDeposit(p.estimated_price).depois}
+                        />
+                      )}
                     </>
                   )}
                   <a
