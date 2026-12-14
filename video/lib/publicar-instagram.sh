@@ -5,6 +5,7 @@
 # Uso:  bash lib/publicar-instagram.sh                 -> publica (alterna Reel / carrossel)
 #       bash lib/publicar-instagram.sh --teste         -> prepara o próximo item mas NÃO publica
 #       bash lib/publicar-instagram.sh --carrossel [--teste]  -> força o próximo carrossel
+#       bash lib/publicar-instagram.sh --reel [--teste]       -> força o próximo Reel
 #
 # Coluna "video" da fila: um .mp4 (Reel) ou uma pasta out/carrosseis/<tema> com 01.jpg, 02.jpg… (carrossel).
 # O token NÃO está aqui nem em variável nenhuma: o proxy do ambiente injeta-o nos pedidos para
@@ -17,8 +18,8 @@ G=https://graph.facebook.com/v23.0
 IG=17841469634360854                     # @pintura360.pt
 RAW=https://raw.githubusercontent.com/jscamposofc/pintura360-app/instagram-videos/video
 FILA=fila-instagram.tsv
-TESTE=""; FORCA_CARROSSEL=""
-for a in "$@"; do case "$a" in --teste) TESTE=1;; --carrossel) FORCA_CARROSSEL=1;; esac; done
+TESTE=""; FORCA_CARROSSEL=""; FORCA_REEL=""
+for a in "$@"; do case "$a" in --teste) TESTE=1;; --carrossel) FORCA_CARROSSEL=1;; --reel) FORCA_REEL=1;; esac; done
 
 jget() { python3 -c 'import sys,json; d=json.load(sys.stdin); print(d.get(sys.argv[1],""))' "$1"; }
 raw_ok() { local c; c=$(curl -s -o /dev/null -w '%{http_code}' -I "$RAW/$1"); [ "$c" = 200 ] || { echo "ERRO: $RAW/$1 devolve HTTP $c (fez push?)"; exit 1; }; }
@@ -39,6 +40,7 @@ reel=$(awk -F'\t' 'NR>1 && $1=="pendente" && $2 ~ /\.mp4$/ {print NR; exit}' "$F
 carr=$(awk -F'\t' 'NR>1 && $1=="pendente" && $2 !~ /\.mp4$/ {print NR; exit}' "$FILA")
 ultimo=$(awk -F'\t' 'NR>1 && $1=="publicado" {print $4 "\t" $2}' "$FILA" | sort | tail -1 | cut -f2)
 if [ -n "$FORCA_CARROSSEL" ]; then linha=$carr
+elif [ -n "$FORCA_REEL" ]; then linha=$reel
 elif [[ "$ultimo" == *.mp4 ]]; then linha=${carr:-$reel}
 else linha=${reel:-$carr}; fi
 if [ -z "$linha" ]; then echo "FILA VAZIA: nada para publicar hoje."; exit 0; fi
