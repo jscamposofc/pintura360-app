@@ -26,24 +26,29 @@ async function criarCheckout(pedidoId: number, referencia: string, tipo: "sinal"
   const valorEsteTroço = Math.round(valorTotal * 0.5 * 100) / 100;
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
-  const session = await stripe.checkout.sessions.create({
-    mode: "payment",
-    allowed_payment_method_types: ["card", "multibanco", "mb_way", "klarna"],
-    line_items: [
-      {
-        price_data: {
-          currency: "eur",
-          product_data: { name: `${tipo === "sinal" ? "Sinal (50%)" : "Restante (50%)"} — ${pedido.servico} (${pedido.referencia})` },
-          unit_amount: Math.round(valorEsteTroço * 100),
+  const session = await stripe.checkout.sessions.create(
+    {
+      mode: "payment",
+      allowed_payment_method_types: ["card", "multibanco", "mb_way", "klarna"],
+      line_items: [
+        {
+          price_data: {
+            currency: "eur",
+            product_data: { name: `${tipo === "sinal" ? "Sinal (50%)" : "Restante (50%)"} — ${pedido.servico} (${pedido.referencia})` },
+            unit_amount: Math.round(valorEsteTroço * 100),
+          },
+          quantity: 1,
         },
-        quantity: 1,
-      },
-    ],
-    customer_email: pedido.email ?? undefined,
-    success_url: `${site}/?paid=1`,
-    cancel_url: `${site}/?paid=0`,
-    metadata: { pedido_id: String(pedidoId), tipo },
-  });
+      ],
+      customer_email: pedido.email ?? undefined,
+      success_url: `${site}/?paid=1`,
+      cancel_url: `${site}/?paid=0`,
+      metadata: { pedido_id: String(pedidoId), tipo },
+    },
+    // Um clique duplo ou duas abas para o mesmo pedido/parcela devolvem a
+    // MESMA Checkout Session em vez de criar duas cobranças reais distintas.
+    { idempotencyKey: `checkout_${pedidoId}_${tipo}_${pedido.referencia}` }
+  );
 
   if (!session.url) return { ok: false, erro: "Não foi possível criar o pagamento. Tente novamente." };
   return { ok: true, url: session.url };
@@ -88,40 +93,65 @@ export async function autorizarRepasseParceiro(formData: FormData) {
   if (!id) return;
 
   const supabase = createAdminClient();
-  const { data: pedido } = await supabase
+
+  // Reivindicação atómica: só avança quem conseguir mudar
+  // repasse_autorizado_em de null para agora, com as condições checadas na
+  // própria cláusula WHERE. Fecha a janela de corrida de dois cliques (ou
+  // dois pedidos simultâneos) autorizarem o mesmo repasse duas vezes — sem
+  // isto, ambos passariam na checagem antes de qualquer um gravar o resultado.
+  const { data: reivindicado } = await supabase
     .from("pedidos")
-    .select("id, estimated_price, sinal_pago_em, restante_pago_em, repasse_autorizado_em, profissional_id, referencia")
+    .update({ repasse_autorizado_em: new Date().toISOString() })
     .eq("id", id)
-    .single();
-  if (!pedido || !pedido.sinal_pago_em || !pedido.restante_pago_em || pedido.repasse_autorizado_em || !pedido.profissional_id) return;
+    .is("repasse_autorizado_em", null)
+    .not("sinal_pago_em", "is", null)
+    .not("restante_pago_em", "is", null)
+    .select("id, estimated_price, profissional_id, referencia")
+    .maybeSingle();
+  if (!reivindicado) return; // já autorizado, a decorrer em paralelo, ou condições não cumpridas
 
-  const { data: pro } = await supabase
-    .from("profissionais")
-    .select("id, nome, empresa, stripe_account_id, stripe_transfers_ativo")
-    .eq("id", pedido.profissional_id)
-    .single();
-  if (!pro || !pro.stripe_account_id || !pro.stripe_transfers_ativo) return;
+  const { data: pro } = reivindicado.profissional_id
+    ? await supabase
+        .from("profissionais")
+        .select("id, nome, empresa, stripe_account_id, stripe_transfers_ativo")
+        .eq("id", reivindicado.profissional_id)
+        .single()
+    : { data: null };
 
-  const valor = valorParceiro(pedido.estimated_price);
-  if (valor == null) return;
+  const valor = valorParceiro(reivindicado.estimated_price);
 
-  const transfer = await stripe.transfers.create({
-    amount: Math.round(valor * 100),
-    currency: "eur",
-    destination: pro.stripe_account_id,
-    transfer_group: `pedido_${id}`,
-    description: `Pintura360 — repasse ${pedido.referencia}`,
-  });
+  if (!pro || !pro.stripe_account_id || !pro.stripe_transfers_ativo || valor == null) {
+    // Não foi possível transferir de facto — reverte a reivindicação para
+    // poder ser tentada de novo mais tarde.
+    await supabase.from("pedidos").update({ repasse_autorizado_em: null }).eq("id", id);
+    return;
+  }
 
-  await supabase
-    .from("pedidos")
-    .update({ repasse_autorizado_em: new Date().toISOString(), repasse_stripe_transfer_id: transfer.id })
-    .eq("id", id);
-  await supabase.from("pedido_eventos").insert({
-    pedido_id: id,
-    tipo: "repasse",
-    descricao: `Repasse de ${euros(valor)} autorizado para ${pro.empresa || pro.nome} — ${m.nome}`,
-  });
+  try {
+    const transfer = await stripe.transfers.create(
+      {
+        amount: Math.round(valor * 100),
+        currency: "eur",
+        destination: pro.stripe_account_id,
+        transfer_group: `pedido_${id}`,
+        description: `Pintura360 — repasse ${reivindicado.referencia}`,
+      },
+      { idempotencyKey: `repasse_${id}` }
+    );
+
+    await supabase.from("pedidos").update({ repasse_stripe_transfer_id: transfer.id }).eq("id", id);
+    await supabase.from("pedido_eventos").insert({
+      pedido_id: id,
+      tipo: "repasse",
+      descricao: `Repasse de ${euros(valor)} autorizado para ${pro.empresa || pro.nome} — ${m.nome}`,
+    });
+  } catch (err) {
+    // A transferência falhou de facto (erro da Stripe) — reverte a
+    // reivindicação para o admin poder tentar de novo.
+    await supabase.from("pedidos").update({ repasse_autorizado_em: null }).eq("id", id);
+    console.error("autorizarRepasseParceiro: falha ao transferir", err);
+  }
+
   revalidatePath(`/admin/pedidos/${id}`);
   revalidatePath("/admin/pedidos");
 }
