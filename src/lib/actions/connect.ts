@@ -23,28 +23,38 @@ export async function iniciarOnboardingStripe() {
 
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   let accountId = pro.stripe_account_id;
+  let linkUrl: string;
 
-  if (!accountId) {
-    const account = await stripe.accounts.create({
-      country: "PT",
-      email: pro.email,
-      capabilities: { transfers: { requested: true } },
-      controller: {
-        losses: { payments: "application" },
-        fees: { payer: "application" },
-        stripe_dashboard: { type: "express" },
-      },
+  // Uma falha de comunicação com a Stripe (ex.: chave ainda não configurada
+  // em produção) nunca deve derrubar a página do parceiro inteira — mostra
+  // um aviso e deixa continuar tentando mais tarde.
+  try {
+    if (!accountId) {
+      const account = await stripe.accounts.create({
+        country: "PT",
+        email: pro.email,
+        capabilities: { transfers: { requested: true } },
+        controller: {
+          losses: { payments: "application" },
+          fees: { payer: "application" },
+          stripe_dashboard: { type: "express" },
+        },
+      });
+      accountId = account.id;
+      await supabase.from("profissionais").update({ stripe_account_id: accountId }).eq("id", pro.id);
+    }
+
+    const link = await stripe.accountLinks.create({
+      account: accountId,
+      refresh_url: `${site}/parceiro/stripe/retorno?refresh=1`,
+      return_url: `${site}/parceiro/stripe/retorno`,
+      type: "account_onboarding",
     });
-    accountId = account.id;
-    await supabase.from("profissionais").update({ stripe_account_id: accountId }).eq("id", pro.id);
+    linkUrl = link.url;
+  } catch (err) {
+    console.error("iniciarOnboardingStripe: falha ao comunicar com a Stripe", err);
+    redirect("/parceiro?stripe=erro");
   }
 
-  const link = await stripe.accountLinks.create({
-    account: accountId,
-    refresh_url: `${site}/parceiro/stripe/retorno?refresh=1`,
-    return_url: `${site}/parceiro/stripe/retorno`,
-    type: "account_onboarding",
-  });
-
-  redirect(link.url);
+  redirect(linkUrl);
 }

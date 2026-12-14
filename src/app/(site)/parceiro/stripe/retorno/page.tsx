@@ -24,9 +24,16 @@ export default async function RetornoStripe({
     .maybeSingle();
 
   if (pro?.stripe_account_id) {
-    const account = await stripe.accounts.retrieve(pro.stripe_account_id);
-    const ativo = account.capabilities?.transfers === "active";
-    await supabase.from("profissionais").update({ stripe_transfers_ativo: ativo }).eq("id", pro.id);
+    let ativo = false;
+    try {
+      const account = await stripe.accounts.retrieve(pro.stripe_account_id);
+      ativo = account.capabilities?.transfers === "active";
+      await supabase.from("profissionais").update({ stripe_transfers_ativo: ativo }).eq("id", pro.id);
+    } catch (err) {
+      // Falha ao falar com a Stripe nunca deve derrubar esta página — cai no
+      // mesmo caminho de "ainda incompleto", sem travar o parceiro aqui.
+      console.error("RetornoStripe: falha ao consultar a Stripe", err);
+    }
     if (!ativo && sp.refresh !== "1") redirect("/parceiro?stripe=incompleto");
     redirect(ativo ? "/parceiro?stripe=ativo" : "/parceiro?stripe=incompleto");
   }

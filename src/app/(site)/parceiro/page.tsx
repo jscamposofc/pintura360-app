@@ -10,7 +10,11 @@ import { euros, valorParceiro } from "@/lib/admin-dados";
 import { normalizarTexto } from "@/lib/normalizar-texto";
 import FormInscricao from "@/components/FormInscricao";
 
-export const metadata = { title: "Área de parceiro — Pintura360" };
+export const metadata = {
+  title: "Área de parceiro — Pintura360",
+  description:
+    "Área reservada para profissionais parceiros da Pintura360 acompanharem pedidos atribuídos, configurarem o pagamento e gerirem os seus trabalhos.",
+};
 export const dynamic = "force-dynamic";
 
 const ESTADO_TRABALHO: Record<string, string> = {
@@ -112,6 +116,7 @@ export default async function AreaParceiro({
         {sp.aceite && <div className="conta-ok">Pedido aceite! Já tem os contactos do cliente em &quot;Os meus trabalhos&quot;.</div>}
         {sp.stripe === "ativo" && <div className="conta-ok">Conta de pagamentos configurada com sucesso — já pode receber repasses.</div>}
         {sp.stripe === "incompleto" && <div className="conta-erro">A configuração da conta de pagamentos ainda não ficou completa. Pode continuar mais tarde.</div>}
+        {sp.stripe === "erro" && <div className="conta-erro">Não foi possível configurar a conta de pagamentos agora. Tente novamente mais tarde ou fale connosco.</div>}
 
         {!pro && (
           <>
@@ -145,7 +150,7 @@ export default async function AreaParceiro({
                 A sua inscrição foi registada normalmente — pode reenviar o comprovativo mais tarde ou contactar-nos pelo WhatsApp.
               </div>
             )}
-            <a className="btn btn-outline-navy" href="https://wa.me/351928358968?text=Ol%C3%A1!%20Inscrevi-me%20como%20parceiro%20Pintura360." target="_blank" rel="noopener noreferrer">Falar connosco no WhatsApp</a>
+            <a className="btn btn-outline-navy" href="https://wa.me/351928449066?text=Ol%C3%A1!%20Inscrevi-me%20como%20parceiro%20Pintura360." target="_blank" rel="noopener noreferrer">Falar connosco no WhatsApp</a>
           </div>
         )}
 
@@ -153,7 +158,7 @@ export default async function AreaParceiro({
           <div className="conta-estado-box">
             <h3>Inscrição não aprovada</h3>
             <p>Neste momento não foi possível aprovar a sua inscrição. Se quiser completar dados ou esclarecer alguma questão, fale connosco.</p>
-            <a className="btn btn-outline-navy" href="https://wa.me/351928358968?text=Ol%C3%A1!%20Gostava%20de%20falar%20sobre%20a%20minha%20inscri%C3%A7%C3%A3o%20de%20parceiro." target="_blank" rel="noopener noreferrer">Falar connosco no WhatsApp</a>
+            <a className="btn btn-outline-navy" href="https://wa.me/351928449066?text=Ol%C3%A1!%20Gostava%20de%20falar%20sobre%20a%20minha%20inscri%C3%A7%C3%A3o%20de%20parceiro." target="_blank" rel="noopener noreferrer">Falar connosco no WhatsApp</a>
           </div>
         )}
 
@@ -255,7 +260,7 @@ export default async function AreaParceiro({
                       )}
                       <div className="conta-acoes-linha">
                         {local && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(local + ", Portugal")}`} target="_blank" rel="noopener noreferrer">Abrir no mapa →</a>}
-                        <a href={`https://wa.me/351928358968?text=${encodeURIComponent(`Olá! Sobre o trabalho ${t.referencia}:`)}`} target="_blank" rel="noopener noreferrer">Falar com a Pintura360 →</a>
+                        <a href={`https://wa.me/351928449066?text=${encodeURIComponent(`Olá! Sobre o trabalho ${t.referencia}:`)}`} target="_blank" rel="noopener noreferrer">Falar com a Pintura360 →</a>
                       </div>
                     </div>
                   );
