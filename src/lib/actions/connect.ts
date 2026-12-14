@@ -21,7 +21,7 @@ export async function iniciarOnboardingStripe() {
     .maybeSingle();
   if (!pro) redirect("/parceiro");
 
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://pintura360.pt";
   let accountId = pro.stripe_account_id;
   let linkUrl: string;
 

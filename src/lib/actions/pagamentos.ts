@@ -24,34 +24,39 @@ async function criarCheckout(pedidoId: number, referencia: string, tipo: "sinal"
 
   const valorTotal = Number(pedido.estimated_price);
   const valorEsteTroço = Math.round(valorTotal * 0.5 * 100) / 100;
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://pintura360.pt";
 
-  const session = await stripe.checkout.sessions.create(
-    {
-      mode: "payment",
-      allowed_payment_method_types: ["card", "multibanco", "mb_way", "klarna"],
-      line_items: [
-        {
-          price_data: {
-            currency: "eur",
-            product_data: { name: `${tipo === "sinal" ? "Sinal (50%)" : "Restante (50%)"} — ${pedido.servico} (${pedido.referencia})` },
-            unit_amount: Math.round(valorEsteTroço * 100),
+  try {
+    const session = await stripe.checkout.sessions.create(
+      {
+        mode: "payment",
+        allowed_payment_method_types: ["card", "multibanco", "mb_way", "klarna"],
+        line_items: [
+          {
+            price_data: {
+              currency: "eur",
+              product_data: { name: `${tipo === "sinal" ? "Sinal (50%)" : "Restante (50%)"} — ${pedido.servico} (${pedido.referencia})` },
+              unit_amount: Math.round(valorEsteTroço * 100),
+            },
+            quantity: 1,
           },
-          quantity: 1,
-        },
-      ],
-      customer_email: pedido.email ?? undefined,
-      success_url: `${site}/?paid=1`,
-      cancel_url: `${site}/?paid=0`,
-      metadata: { pedido_id: String(pedidoId), tipo },
-    },
-    // Um clique duplo ou duas abas para o mesmo pedido/parcela devolvem a
-    // MESMA Checkout Session em vez de criar duas cobranças reais distintas.
-    { idempotencyKey: `checkout_${pedidoId}_${tipo}_${pedido.referencia}` }
-  );
+        ],
+        customer_email: pedido.email ?? undefined,
+        success_url: `${site}/?paid=1`,
+        cancel_url: `${site}/?paid=0`,
+        metadata: { pedido_id: String(pedidoId), tipo },
+      },
+      // Um clique duplo ou duas abas para o mesmo pedido/parcela devolvem a
+      // MESMA Checkout Session em vez de criar duas cobranças reais distintas.
+      { idempotencyKey: `checkout_${pedidoId}_${tipo}_${pedido.referencia}` }
+    );
 
-  if (!session.url) return { ok: false, erro: "Não foi possível criar o pagamento. Tente novamente." };
-  return { ok: true, url: session.url };
+    if (!session.url) return { ok: false, erro: "Não foi possível criar o pagamento. Tente novamente." };
+    return { ok: true, url: session.url };
+  } catch (err) {
+    console.error("criarCheckout: falha ao comunicar com a Stripe", err);
+    return { ok: false, erro: "Não foi possível iniciar o pagamento. Tente novamente mais tarde." };
+  }
 }
 
 export async function criarCheckoutSinal(pedidoId: number, referencia: string): Promise<CheckoutResult> {

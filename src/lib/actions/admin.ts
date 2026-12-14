@@ -5,6 +5,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { exigirMembro } from "@/lib/membro";
 import { BUCKET_FOTOS } from "@/lib/storage";
 import { conteudoCorrespondeAoTipo } from "@/lib/file-validation";
+import { notificarPedidoPublicado, notificarRestantePendente } from "@/lib/email";
+import { normalizarTexto } from "@/lib/normalizar-texto";
+import { valorParceiro } from "@/lib/admin-dados";
+import { calcDeposit } from "@/lib/pricing";
 
 const ESTADOS_VALIDOS = ["novo", "contactado", "publicado", "atribuido", "pago", "concluido", "cancelado"];
 const ESTADO_TEXTO: Record<string, string> = {
@@ -32,11 +36,25 @@ export async function atualizarEstado(formData: FormData) {
   if (!id || !ESTADOS_VALIDOS.includes(status)) return;
 
   const supabase = createAdminClient();
-  const { data: atual } = await supabase.from("pedidos").select("status").eq("id", id).single();
+  const { data: atual } = await supabase
+    .from("pedidos")
+    .select("status, nome, email, servico, referencia, estimated_price, restante_pago_em")
+    .eq("id", id)
+    .single();
   if (!atual) return;
   if (atual.status !== status) {
     await supabase.from("pedidos").update({ status }).eq("id", id);
     await registarEvento(id, "estado", `Estado: ${ESTADO_TEXTO[atual.status] ?? atual.status} → ${ESTADO_TEXTO[status]}${nota ? ` — ${nota}` : ""}`, m.nome);
+
+    // Trabalho concluído com o restante ainda por pagar: avisa o cliente por
+    // email, com um link para pagar na área dele.
+    if (status === "concluido" && !atual.restante_pago_em && atual.email) {
+      const valorRestante = calcDeposit(Number(atual.estimated_price ?? 0)).depois;
+      await notificarRestantePendente(
+        { email: atual.email, nome: atual.nome },
+        { referencia: atual.referencia ?? `#${id}`, servico: atual.servico, valorRestante }
+      );
+    }
   } else if (nota) {
     await registarEvento(id, "nota", nota, m.nome);
   }
@@ -50,12 +68,41 @@ export async function publicarPedido(formData: FormData) {
   const id = Number(formData.get("id"));
   if (!id) return;
   const supabase = createAdminClient();
-  const { data: atual } = await supabase.from("pedidos").select("status").eq("id", id).single();
+  const { data: atual } = await supabase
+    .from("pedidos")
+    .select("status, servico, concelho, distrito, estimated_price, referencia")
+    .eq("id", id)
+    .single();
   if (!atual || !["novo", "contactado"].includes(atual.status)) return;
   await supabase.from("pedidos").update({ status: "publicado" }).eq("id", id);
   await registarEvento(id, "estado", "Pedido publicado aos profissionais da zona", m.nome);
   revalidarPedido(id);
   revalidatePath("/parceiro");
+
+  // Avisa por email só os parceiros aprovados cuja zona cobre este pedido —
+  // mesma regra de correspondência usada para mostrar o pedido em /parceiro.
+  const { data: aprovados } = await supabase
+    .from("profissionais")
+    .select("email, nome, distrito, concelhos")
+    .eq("status", "aprovado");
+  const alvo = (aprovados ?? []).filter(
+    (pro) =>
+      normalizarTexto(pro.distrito ?? "") === normalizarTexto(atual.distrito ?? "") ||
+      (pro.concelhos as string[]).some((c) => normalizarTexto(c) === normalizarTexto(atual.concelho))
+  );
+  await Promise.all(
+    alvo.map((pro) =>
+      notificarPedidoPublicado(
+        { email: pro.email, nome: pro.nome },
+        {
+          referencia: atual.referencia ?? `#${id}`,
+          servico: atual.servico,
+          concelho: atual.concelho,
+          valorParceiro: valorParceiro(atual.estimated_price),
+        }
+      )
+    )
+  );
 }
 
 export async function atribuirPedido(formData: FormData) {

@@ -5,6 +5,7 @@
 // diferença: o pedido passa a ser gravado no Supabase (com as fotografias)
 // e a referência P360 é gerada no servidor.
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
   AREA_MAX, AREA_MIN, MIN_BILLABLE_AREA, PLANOS, SERVICE_LABELS, calcDeposit, calcPrice, getBillableArea,
@@ -145,6 +146,7 @@ export default function Orcamento() {
   const [metodo, setMetodo] = useState("mbway");
   const [aProcessarPagamento, setAProcessarPagamento] = useState(false);
   const [erroPagamento, setErroPagamento] = useState("");
+  const [pagamentoCancelado, setPagamentoCancelado] = useState(false);
 
   const photoInput = useRef<HTMLInputElement>(null);
   const nifInput = useRef<HTMLInputElement>(null);
@@ -153,17 +155,25 @@ export default function Orcamento() {
 
   const scrollTopo = () => document.getElementById("orcamento")?.scrollIntoView({ behavior: "instant", block: "start" });
 
-  // Regresso da Stripe (?paid=1): mostra o ecrã de sucesso com o pedido guardado.
+  // Regresso da Stripe: ?paid=1 (sucesso) mostra o ecrã de sucesso; ?paid=0
+  // (cliente cancelou o checkout) volta à confirmação com aviso para tentar
+  // de novo, sem perder o pedido já registado.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("paid") !== "1") return;
+    const paid = params.get("paid");
+    if (paid !== "1" && paid !== "0") return;
     const t = setTimeout(() => {
       try {
         const stored = localStorage.getItem(PENDING_KEY);
         if (stored) {
           setRegisto(JSON.parse(stored) as Registo);
-          localStorage.removeItem(PENDING_KEY);
-          setFase("success");
+          if (paid === "1") {
+            localStorage.removeItem(PENDING_KEY);
+            setFase("success");
+          } else {
+            setPagamentoCancelado(true);
+            setFase("confirm");
+          }
           setTimeout(scrollTopo, 50);
         }
       } catch {
@@ -181,7 +191,7 @@ export default function Orcamento() {
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
-      if (params.get("paid") === "1") return; // está a regressar de um pagamento concluído — não aplicável
+      if (params.get("paid") === "1" || params.get("paid") === "0") return; // está a regressar do pagamento (sucesso ou cancelado) — não aplicável
       const raw = sessionStorage.getItem(WIZARD_DRAFT_KEY);
       if (!raw) return;
       const d = JSON.parse(raw) as Partial<WizardDraft>;
@@ -378,6 +388,7 @@ export default function Orcamento() {
   async function aoPagar() {
     if (!registo || aProcessarPagamento) return;
     setErroPagamento("");
+    setPagamentoCancelado(false);
     setAProcessarPagamento(true);
     try {
       await guardarPreferenciasPagamento(registo.id, registo.referencia, nif, metodo);
@@ -680,14 +691,14 @@ export default function Orcamento() {
             <p className="wiz-error">Por favor, escolha um plano.</p>
 
             <div className="klarna-box">
-              <span className="klarna-logo"><img src="/site/klarna.png" alt="Klarna" className="klarna-logo-img" /></span>
+              <span className="klarna-logo"><Image src="/site/klarna.png" alt="Klarna" className="klarna-logo-img" width={3222} height={1566} /></span>
               <div>
                 <strong>Pague o sinal em prestações</strong>
                 <p>Não quer pagar tudo de uma vez? Com a Klarna pode dividir o valor da reserva — disponível na etapa de pagamento.</p>
               </div>
             </div>
 
-            <p className="stripe-badge-line">🔒 Pagamento processado com segurança pela <img src="/site/stripe.png" alt="Stripe" className="stripe-inline-logo" /> · Dados encriptados de ponta a ponta</p>
+            <p className="stripe-badge-line">🔒 Pagamento processado com segurança pela <Image src="/site/stripe.png" alt="Stripe" className="stripe-inline-logo" width={1500} height={625} /> · Dados encriptados de ponta a ponta</p>
 
             <div className="payment-info-box">
               <div className="calc-label">Como funciona o pagamento</div>
@@ -764,6 +775,11 @@ export default function Orcamento() {
               {fotosFalhadas === 1 ? "Uma fotografia não foi enviada." : `${fotosFalhadas} fotografias não foram enviadas.`} Pode enviá-las depois pelo WhatsApp, indicando a referência.
             </p>
           )}
+          {pagamentoCancelado && (
+            <p className="confirm-photo-warning">
+              Pagamento cancelado — pode tentar novamente quando quiser.
+            </p>
+          )}
           <div className="confirm-grid">
             <div className="confirm-main">
               <div className="confirm-header">
@@ -824,7 +840,7 @@ export default function Orcamento() {
                   ["mbway", <img key="i" src="/site/mbway.svg" alt="" className="mbway-icon" />, "MB WAY"],
                   ["multibanco", <img key="i" src="/site/multibanco.svg" alt="" className="mb-icon" />, "Multibanco"],
                   ["cartao", "💳", "Cartão"],
-                  ["klarna", <img key="i" src="/site/klarna.png" alt="" className="klarna-row-logo" />, "Klarna"],
+                  ["klarna", <Image key="i" src="/site/klarna.png" alt="" className="klarna-row-logo" width={3222} height={1566} />, "Klarna"],
                   ["transferencia", "🏦", "Transferência bancária"],
                 ] as const).map(([v, icon, label]) => (
                   <label className="confirm-method-row" key={v}>
@@ -872,7 +888,7 @@ export default function Orcamento() {
                 <span className="confirm-method-chip">💳 Cartão</span>
                 <span className="confirm-method-chip">MB WAY</span>
                 <span className="confirm-method-chip confirm-method-chip-svg"><img src="/site/multibanco.svg" alt="Multibanco" className="mb-icon" /></span>
-                <span className="confirm-method-chip confirm-method-chip-img"><img src="/site/klarna.png" alt="Klarna" className="klarna-chip-logo" /></span>
+                <span className="confirm-method-chip confirm-method-chip-img"><Image src="/site/klarna.png" alt="Klarna" className="klarna-chip-logo" width={3222} height={1566} /></span>
                 <span className="confirm-method-chip">🔒 SSL Seguro</span>
               </div>
             </div>
