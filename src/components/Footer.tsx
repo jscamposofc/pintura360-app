@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { WHATSAPP_NUMBER } from "@/lib/opcoes";
 
 // Rodapé do site original (pintura360.pt).
 export default function Footer() {
@@ -39,7 +40,7 @@ export default function Footer() {
           <div className="footer-col">
             <h4>Contactos</h4>
             <ul>
-              <li><a href="https://wa.me/351928358968" target="_blank" rel="noopener noreferrer">+351 928 358 968</a></li>
+              <li><a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer">+351 928 449 066</a></li>
               <li><Link href="/#orcamento">Pedir orçamento</Link></li>
               <li style={{ color: "var(--muted-dim)", fontSize: 12 }}>NIF: 519224809 · Grande Lisboa</li>
             </ul>

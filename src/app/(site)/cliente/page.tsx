@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSessao, destinoDe } from "@/lib/conta";
 import { associarPedido, sair } from "@/lib/actions/contas";
+import { waLink } from "@/lib/opcoes";
 
 export const metadata = {
   title: "A minha área — Pintura360",
@@ -121,7 +122,7 @@ export default async function AreaCliente({
                   )}
                   <a
                     className="conta-wa"
-                    href={`https://wa.me/351928358968?text=${encodeURIComponent(`Olá! Tenho uma questão sobre o meu pedido ${p.referencia}.`)}`}
+                    href={waLink(`Olá! Tenho uma questão sobre o meu pedido ${p.referencia}.`)}
                     target="_blank" rel="noopener noreferrer"
                   >Falar sobre este pedido no WhatsApp →</a>
                 </div>

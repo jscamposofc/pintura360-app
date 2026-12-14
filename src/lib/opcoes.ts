@@ -60,7 +60,7 @@ export function distritoDe(localidade: string): string | null {
   return hit ? hit[1] : null;
 }
 
-export const WHATSAPP_NUMBER = "351928358968";
+export const WHATSAPP_NUMBER = "351928449066";
 export function waLink(texto: string): string {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(texto)}`;
 }
