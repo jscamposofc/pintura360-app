@@ -8,6 +8,7 @@ import { aceitarPedido } from "@/lib/actions/parceiro-pedidos";
 import { iniciarOnboardingStripe } from "@/lib/actions/connect";
 import { euros, valorParceiro } from "@/lib/admin-dados";
 import { normalizarTexto } from "@/lib/normalizar-texto";
+import { waLink } from "@/lib/opcoes";
 import FormInscricao from "@/components/FormInscricao";
 
 export const metadata = {
@@ -150,7 +151,7 @@ export default async function AreaParceiro({
                 A sua inscrição foi registada normalmente — pode reenviar o comprovativo mais tarde ou contactar-nos pelo WhatsApp.
               </div>
             )}
-            <a className="btn btn-outline-navy" href="https://wa.me/351928449066?text=Ol%C3%A1!%20Inscrevi-me%20como%20parceiro%20Pintura360." target="_blank" rel="noopener noreferrer">Falar connosco no WhatsApp</a>
+            <a className="btn btn-outline-navy" href={waLink("Olá! Inscrevi-me como parceiro Pintura360.")} target="_blank" rel="noopener noreferrer">Falar connosco no WhatsApp</a>
           </div>
         )}
 
@@ -158,7 +159,7 @@ export default async function AreaParceiro({
           <div className="conta-estado-box">
             <h3>Inscrição não aprovada</h3>
             <p>Neste momento não foi possível aprovar a sua inscrição. Se quiser completar dados ou esclarecer alguma questão, fale connosco.</p>
-            <a className="btn btn-outline-navy" href="https://wa.me/351928449066?text=Ol%C3%A1!%20Gostava%20de%20falar%20sobre%20a%20minha%20inscri%C3%A7%C3%A3o%20de%20parceiro." target="_blank" rel="noopener noreferrer">Falar connosco no WhatsApp</a>
+            <a className="btn btn-outline-navy" href={waLink("Olá! Gostava de falar sobre a minha inscrição de parceiro.")} target="_blank" rel="noopener noreferrer">Falar connosco no WhatsApp</a>
           </div>
         )}
 
@@ -260,7 +261,7 @@ export default async function AreaParceiro({
                       )}
                       <div className="conta-acoes-linha">
                         {local && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(local + ", Portugal")}`} target="_blank" rel="noopener noreferrer">Abrir no mapa →</a>}
-                        <a href={`https://wa.me/351928449066?text=${encodeURIComponent(`Olá! Sobre o trabalho ${t.referencia}:`)}`} target="_blank" rel="noopener noreferrer">Falar com a Pintura360 →</a>
+                        <a href={waLink(`Olá! Sobre o trabalho ${t.referencia}:`)} target="_blank" rel="noopener noreferrer">Falar com a Pintura360 →</a>
                       </div>
                     </div>
                   );
