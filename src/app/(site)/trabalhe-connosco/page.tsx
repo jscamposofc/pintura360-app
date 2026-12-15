@@ -5,6 +5,7 @@ export const metadata = {
   title: "Torne-se Parceiro — Pintura360",
   description:
     "Inscreva a sua empresa de pintura na Pintura360 e receba pedidos de clientes já qualificados na sua zona, sem mensalidades para se inscrever.",
+  alternates: { canonical: "/trabalhe-connosco" },
 };
 
 export default function TrabalheConnosco() {

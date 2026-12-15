@@ -7,6 +7,7 @@ export const metadata = {
   title: "Como Funciona — Pintura360",
   description:
     "Veja como funciona a contratação de um profissional de pintura na Pintura360: verificação de identidade, atribuição por zona e avaliações reais de clientes.",
+  alternates: { canonical: "/como-funciona" },
 };
 
 export default function ComoFunciona() {

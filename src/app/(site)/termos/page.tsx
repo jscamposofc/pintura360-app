@@ -1,4 +1,9 @@
-export const metadata = { title: "Termos e Condições — Pintura360" };
+export const metadata = {
+  title: "Termos e Condições — Pintura360",
+  description:
+    "Condições de utilização da Pintura360: pedidos de orçamento, condições para profissionais parceiros, pagamentos e responsabilidades.",
+  alternates: { canonical: "/termos" },
+};
 
 export default function Termos() {
   return (

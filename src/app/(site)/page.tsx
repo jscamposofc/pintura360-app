@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Pintura360 — Pintura Profissional na Grande Lisboa",
   description:
     "Serviço completo de pintura na Grande Lisboa, da preparação à limpeza final. Profissionais experientes, prazos cumpridos e preço justo — peça o seu orçamento grátis.",
+  alternates: { canonical: "/" },
 };
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://pintura360.pt";

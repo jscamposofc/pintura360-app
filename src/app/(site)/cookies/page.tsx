@@ -2,6 +2,7 @@ export const metadata = {
   title: "Política de Cookies — Pintura360",
   description:
     "Saiba que cookies a Pintura360 utiliza no site e como pode gerir ou eliminar essas preferências no seu navegador.",
+  alternates: { canonical: "/cookies" },
 };
 
 export default function Cookies() {
