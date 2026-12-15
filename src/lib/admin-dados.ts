@@ -4,6 +4,7 @@ import { normalizarTexto } from "./normalizar-texto";
 // Tipos e utilitários partilhados pelas páginas do painel de gestão.
 
 export const ESTADOS = {
+  lead: "Lead (a converter)",
   novo: "Novo",
   contactado: "Contactado",
   publicado: "Publicado aos profissionais",

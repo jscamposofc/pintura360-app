@@ -2,9 +2,10 @@ import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import ClickableRow from "@/components/admin/ClickableRow";
 import { PRAZOS } from "@/lib/opcoes";
+import { calcDeposit } from "@/lib/pricing";
 import { exigirMembro } from "@/lib/membro";
 import {
-  ESTADOS, PLANO_LABELS, data, euros, type Estado, type Pedido, type Profissional,
+  ESTADOS, ORDEM_ESTADOS, PLANO_LABELS, data, euros, type Estado, type Pedido, type Profissional,
 } from "@/lib/admin-dados";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,7 @@ function desde(dias: number): string {
   return new Date(Date.now() - dias * 864e5).toISOString();
 }
 
-type SP = { q?: string; estado?: string; plano?: string; periodo?: string };
+type SP = { q?: string; estado?: string; plano?: string; periodo?: string; vista?: string };
 
 const PERIODOS: Record<string, { label: string; dias: number | null }> = {
   "7": { label: "Últimos 7 dias", dias: 7 },
@@ -30,6 +31,7 @@ export default async function AdminPedidos({ searchParams }: { searchParams: Pro
   const estado = sp.estado && sp.estado in ESTADOS ? (sp.estado as Estado) : "";
   const plano = sp.plano && sp.plano in PLANO_LABELS ? sp.plano : "";
   const periodo = sp.periodo && sp.periodo in PERIODOS ? sp.periodo : "todos";
+  const vista = sp.vista === "quadro" ? "quadro" : "tabela";
 
   const supabase = createAdminClient();
 
@@ -46,19 +48,38 @@ export default async function AdminPedidos({ searchParams }: { searchParams: Pro
 
   const [{ data: rows }, { data: todos }, { data: pros }] = await Promise.all([
     query,
-    supabase.from("pedidos").select("status, estimated_price, created_at"),
-    supabase.from("profissionais").select("id, nome, empresa"),
+    supabase.from("pedidos").select("status, estimated_price, created_at, sinal_pago_em, restante_pago_em"),
+    supabase.from("profissionais").select("id, nome, empresa, status"),
   ]);
 
   const pedidos = (rows ?? []) as Pedido[];
-  const geral = (todos ?? []) as Pick<Pedido, "status" | "estimated_price" | "created_at">[];
-  const nomes = new Map(((pros ?? []) as Pick<Profissional, "id" | "nome" | "empresa">[]).map((p) => [p.id, p.empresa || p.nome]));
+  const geral = (todos ?? []) as Pick<Pedido, "status" | "estimated_price" | "created_at" | "sinal_pago_em" | "restante_pago_em">[];
+  const todosPros = (pros ?? []) as (Pick<Profissional, "id" | "nome" | "empresa"> & { status: string })[];
+  const nomes = new Map(todosPros.map((p) => [p.id, p.empresa || p.nome]));
 
   const contar = (s: Estado) => geral.filter((p) => p.status === s).length;
-  const emAberto = geral.filter((p) => !["concluido", "cancelado"].includes(p.status));
+  const emAberto = geral.filter((p) => !["lead", "concluido", "cancelado"].includes(p.status));
   const valorAberto = emAberto.reduce((a, p) => a + Number(p.estimated_price ?? 0), 0);
   const corte7 = desde(7);
-  const ultimos7 = geral.filter((p) => new Date(p.created_at).toISOString() >= corte7).length;
+  const ultimos7 = geral.filter((p) => p.status !== "lead" && new Date(p.created_at).toISOString() >= corte7).length;
+
+  // KPIs do painel: leads a converter, receita confirmada este mês (sinal +
+  // restante efetivamente pagos), parceiros aprovados, taxa de conclusão
+  // (concluídos sobre pedidos reais — exclui rascunhos/leads).
+  const leads = contar("lead");
+  const parceirosAtivos = todosPros.filter((p) => p.status === "aprovado").length;
+  const inicioMes = new Date(); inicioMes.setDate(1); inicioMes.setHours(0, 0, 0, 0);
+  const isoMes = inicioMes.toISOString();
+  const receitaMes = geral.reduce((soma, p) => {
+    if (p.estimated_price == null) return soma;
+    const { agora, depois } = calcDeposit(Number(p.estimated_price));
+    let v = 0;
+    if (p.sinal_pago_em && p.sinal_pago_em >= isoMes) v += agora;
+    if (p.restante_pago_em && p.restante_pago_em >= isoMes) v += depois;
+    return soma + v;
+  }, 0);
+  const totalReais = geral.length - leads;
+  const taxaConclusao = totalReais > 0 ? Math.round((contar("concluido") / totalReais) * 100) : 0;
 
   const filtrosAtivos = !!(q || estado || plano || periodo !== "todos");
   const urlEstado = (s: string) => {
@@ -67,9 +88,21 @@ export default async function AdminPedidos({ searchParams }: { searchParams: Pro
     if (s) p.set("estado", s);
     if (plano) p.set("plano", plano);
     if (periodo !== "todos") p.set("periodo", periodo);
+    if (vista !== "tabela") p.set("vista", vista);
     const qs = p.toString();
     return `/admin/pedidos${qs ? `?${qs}` : ""}`;
   };
+  const urlVista = (v: string) => {
+    const p = new URLSearchParams();
+    if (q) p.set("q", q);
+    if (estado) p.set("estado", estado);
+    if (plano) p.set("plano", plano);
+    if (periodo !== "todos") p.set("periodo", periodo);
+    if (v !== "tabela") p.set("vista", v);
+    const qs = p.toString();
+    return `/admin/pedidos${qs ? `?${qs}` : ""}`;
+  };
+  const KANBAN_COLUNAS: Estado[] = ["lead", ...ORDEM_ESTADOS];
 
   return (
     <>
@@ -81,11 +114,20 @@ export default async function AdminPedidos({ searchParams }: { searchParams: Pro
       </div>
 
       <div className="adm-kpis">
+        <Link href={urlEstado("lead")} className="adm-kpi lead"><span>Leads a converter</span><b>{leads}</b><small>Deram nome e telefone, não terminaram o pedido</small></Link>
         <Link href={urlEstado("novo")} className="adm-kpi hl"><span>Novos por tratar</span><b>{contar("novo")}</b><small>{ultimos7} recebidos nos últimos 7 dias</small></Link>
         <Link href={urlEstado("contactado")} className="adm-kpi"><span>Contactados</span><b>{contar("contactado")}</b><small>À espera de atribuição</small></Link>
         <Link href={urlEstado("atribuido")} className="adm-kpi"><span>Atribuídos</span><b>{contar("atribuido")}</b><small>Com parceiro definido</small></Link>
         <Link href={urlEstado("pago")} className="adm-kpi"><span>Sinal pago</span><b>{contar("pago")}</b><small>{contar("concluido")} concluídos</small></Link>
         <div className="adm-kpi"><span>Valor em aberto</span><b>{euros(valorAberto)}</b><small>{emAberto.length} pedidos ativos (estimativa)</small></div>
+        <div className="adm-kpi"><span>Receita do mês</span><b>{euros(receitaMes)}</b><small>Sinal + restante efetivamente pagos</small></div>
+        <div className="adm-kpi"><span>Parceiros ativos</span><b>{parceirosAtivos}</b><small>Aprovados na plataforma</small></div>
+        <div className="adm-kpi"><span>Taxa de conclusão</span><b>{taxaConclusao}%</b><small>Concluídos sobre pedidos reais</small></div>
+      </div>
+
+      <div className="adm-view-toggle">
+        <Link href={urlVista("tabela")} className={vista === "tabela" ? "active" : ""}>Tabela</Link>
+        <Link href={urlVista("quadro")} className={vista === "quadro" ? "active" : ""}>Quadro (CRM)</Link>
       </div>
 
       <form className="adm-filters" method="get">
@@ -109,6 +151,29 @@ export default async function AdminPedidos({ searchParams }: { searchParams: Pro
         ))}
       </div>
 
+      {vista === "quadro" ? (
+        <div className="adm-kanban">
+          {KANBAN_COLUNAS.map((col) => {
+            const doColuna = pedidos.filter((p) => p.status === col);
+            return (
+              <div className="adm-kanban-col" key={col}>
+                <h4>{ESTADOS[col]}<span>{doColuna.length}</span></h4>
+                {doColuna.length === 0 ? (
+                  <p className="adm-kanban-empty">Sem pedidos</p>
+                ) : (
+                  doColuna.map((p) => (
+                    <Link key={p.id} href={`/admin/pedidos/${p.id}`} className="adm-kanban-card">
+                      <strong>{p.nome}</strong>
+                      <small>{p.servico} · {p.concelho}</small>
+                      <small>{euros(p.estimated_price)}</small>
+                    </Link>
+                  ))
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ) : (
       <div className="adm-table-wrap">
         {pedidos.length === 0 ? (
           <div className="adm-empty">
@@ -168,6 +233,7 @@ export default async function AdminPedidos({ searchParams }: { searchParams: Pro
           </table>
         )}
       </div>
+      )}
     </>
   );
 }

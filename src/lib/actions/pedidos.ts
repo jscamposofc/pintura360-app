@@ -37,7 +37,34 @@ export type PedidoInput = {
   numFotos: number;
   fotoTipos: string[];
   website?: string; // campo-armadilha anti-spam (fica sempre vazio para humanos)
+  leadId?: number | null; // rascunho já registado por registarLead(), a converter em pedido
 };
+
+// Dados disponíveis logo no 1º passo do questionário (contacto), antes do
+// resto do formulário estar preenchido — usado para gravar um "lead" assim
+// que o cliente der nome+telefone, mesmo que depois abandone o questionário.
+export type LeadInput = {
+  tipo: TipoServico;
+  area: number;
+  materiais: Materiais;
+  divisoes: Record<string, number>;
+  codigoPostal: string;
+  localidade: string;
+  morada: string;
+  andar: string;
+  elevador: string;
+  prazo: string;
+  dataPreferencial: string;
+  condicao: string;
+  ocupacao: string;
+  nome: string;
+  email: string;
+  telefone: string;
+  consentPrivacidade: boolean;
+  consentMarketing: boolean;
+};
+
+export type RegistarLeadResult = { ok: true; id: number } | { ok: false };
 
 export type CriarPedidoResult =
   | {
@@ -110,37 +137,55 @@ export async function criarPedido(input: PedidoInput): Promise<CriarPedidoResult
   const clienteId = sessao?.papel === "cliente" ? sessao.id : null;
 
   const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from("pedidos")
-    .insert({
-      cliente_id: clienteId,
-      servico: SERVICE_LABELS[tipo],
-      tipo_servico: tipo,
-      area,
-      area_faturavel: areaFaturavel,
-      divisoes: totalDivisoes || null,
-      divisoes_detalhe: divisoes,
-      estado_superficie: condicao,
-      ocupacao,
-      prazo,
-      data_preferencial: dataPref || null,
-      codigo_postal: txt(input.codigoPostal, 10) || null,
-      concelho: localidade || "—",
-      distrito: distritoDe(localidade),
-      morada: txt(input.morada, 160) || null,
-      andar: txt(input.andar, 30) || null,
-      elevador: elevador || null,
-      nome,
-      telefone,
-      email: email || null,
-      plano,
-      estimated_price: precoEstimado,
-      materials_included: comMateriais,
-      consent_privacidade: true,
-      consent_marketing: input.consentMarketing === true,
-    })
-    .select("id, referencia")
-    .single();
+  const linha = {
+    cliente_id: clienteId,
+    servico: SERVICE_LABELS[tipo],
+    tipo_servico: tipo,
+    area,
+    area_faturavel: areaFaturavel,
+    divisoes: totalDivisoes || null,
+    divisoes_detalhe: divisoes,
+    estado_superficie: condicao,
+    ocupacao,
+    prazo,
+    data_preferencial: dataPref || null,
+    codigo_postal: txt(input.codigoPostal, 10) || null,
+    concelho: localidade || "—",
+    distrito: distritoDe(localidade),
+    morada: txt(input.morada, 160) || null,
+    andar: txt(input.andar, 30) || null,
+    elevador: elevador || null,
+    nome,
+    telefone,
+    email: email || null,
+    plano,
+    estimated_price: precoEstimado,
+    materials_included: comMateriais,
+    consent_privacidade: true,
+    consent_marketing: input.consentMarketing === true,
+    status: "novo",
+  };
+
+  // Se já havia um "lead" (rascunho gravado no passo 1 do questionário),
+  // completa-o em vez de criar um pedido duplicado.
+  let data: { id: number; referencia: string } | null = null;
+  let error: unknown = null;
+  if (input.leadId) {
+    const r = await supabase
+      .from("pedidos")
+      .update(linha)
+      .eq("id", input.leadId)
+      .eq("status", "lead")
+      .select("id, referencia")
+      .single();
+    data = r.data;
+    error = r.error;
+  }
+  if (!data) {
+    const r = await supabase.from("pedidos").insert(linha).select("id, referencia").single();
+    data = r.data;
+    error = r.error;
+  }
 
   if (error || !data) {
     console.error("criarPedido", error);
@@ -169,6 +214,85 @@ export async function criarPedido(input: PedidoInput): Promise<CriarPedidoResult
   }
 
   return { ok: true, id: data.id, referencia: data.referencia, precoEstimado, areaFaturavel, uploads };
+}
+
+// Grava (ou atualiza) um "lead" assim que o cliente preenche nome+telefone no
+// 1º passo do questionário — mesmo que depois não chegue a terminar o pedido.
+// Fica visível no admin com estado "lead", para a equipa poder contactar
+// quem desistiu a meio. Ao submeter o pedido completo, criarPedido() recebe
+// o mesmo leadId e completa esta mesma linha (não cria um pedido duplicado).
+export async function registarLead(leadId: number | null, input: LeadInput): Promise<RegistarLeadResult> {
+  const nome = txt(input.nome, 80);
+  const telefone = txt(input.telefone, 30);
+  const email = txt(input.email, 120);
+  const telDigitos = telefone.replace(/\D/g, "");
+  const telefoneOk = telDigitos.length >= 9 && telDigitos.length <= 15 && !/^(\d)\1+$/.test(telDigitos);
+  const emailOk = email === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  if (nome.length < 2 || !telefoneOk || !emailOk || input.consentPrivacidade !== true) {
+    return { ok: false };
+  }
+
+  const tipo = umDe(input.tipo, TIPOS) ? input.tipo : null;
+  const localidade = txt(input.localidade, 60);
+  const dataPref = txt(input.dataPreferencial, 10);
+  const area = Math.round(Number(input.area)) || null;
+
+  const divisoes: Record<string, number> = {};
+  for (const d of DIVISOES) {
+    const n = Math.max(0, Math.min(50, Math.floor(Number(input.divisoes?.[d.key]) || 0)));
+    if (n > 0) divisoes[d.key] = n;
+  }
+  const totalDivisoes = Object.values(divisoes).reduce((a, b) => a + b, 0);
+
+  const linha = {
+    servico: tipo ? SERVICE_LABELS[tipo] : "Pintura",
+    tipo_servico: tipo,
+    area,
+    area_faturavel: area != null ? getBillableArea(area) : null,
+    divisoes: totalDivisoes || null,
+    divisoes_detalhe: divisoes,
+    estado_superficie: txt(input.condicao, 40) || null,
+    ocupacao: txt(input.ocupacao, 40) || null,
+    prazo: txt(input.prazo, 40) || null,
+    data_preferencial: /^\d{4}-\d{2}-\d{2}$/.test(dataPref) ? dataPref : null,
+    codigo_postal: txt(input.codigoPostal, 10) || null,
+    concelho: localidade || "—",
+    distrito: distritoDe(localidade),
+    morada: txt(input.morada, 160) || null,
+    andar: txt(input.andar, 30) || null,
+    elevador: txt(input.elevador, 5) || null,
+    nome,
+    telefone,
+    email: email || null,
+    materials_included: input.materiais === "pintura360",
+    consent_privacidade: true,
+    consent_marketing: input.consentMarketing === true,
+  };
+
+  const supabase = createAdminClient();
+
+  if (leadId) {
+    const { data, error } = await supabase
+      .from("pedidos")
+      .update(linha)
+      .eq("id", leadId)
+      .eq("status", "lead")
+      .select("id")
+      .single();
+    if (!error && data) return { ok: true, id: data.id };
+    // Não encontrou (já foi convertido, ou id inválido) — regista como novo lead abaixo.
+  }
+
+  const { data, error } = await supabase
+    .from("pedidos")
+    .insert({ ...linha, status: "lead" })
+    .select("id")
+    .single();
+  if (error || !data) {
+    console.error("registarLead", error);
+    return { ok: false };
+  }
+  return { ok: true, id: data.id };
 }
 
 // Depois do envio, regista no pedido as fotografias que chegaram à pasta.

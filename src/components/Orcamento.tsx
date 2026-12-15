@@ -15,7 +15,7 @@ import {
   CONCELHOS, CONDICAO_GRAVE, CONDICOES, DIVISOES, ELEVADOR, OCUPACOES, PRAZOS, waLink,
   type DivisaoKey,
 } from "@/lib/opcoes";
-import { confirmarFotos, criarPedido, guardarPreferenciasPagamento } from "@/lib/actions/pedidos";
+import { confirmarFotos, criarPedido, guardarPreferenciasPagamento, registarLead } from "@/lib/actions/pedidos";
 import { criarCheckoutSinal } from "@/lib/actions/pagamentos";
 import { createBrowserClient } from "@/lib/supabase/browser";
 import { BUCKET_FOTOS } from "@/lib/storage";
@@ -66,6 +66,7 @@ type WizardDraft = {
   privacy: boolean;
   marketing: boolean;
   plano: Plano | null;
+  leadId: number | null;
 };
 
 // Reduz as fotografias do telemóvel (até ~1920px, JPEG) antes do envio.
@@ -132,6 +133,9 @@ export default function Orcamento() {
   const [website, setWebsite] = useState("");
   const [plano, setPlano] = useState<Plano | null>(null);
   const [restaurado, setRestaurado] = useState(false);
+  // Id do "lead" gravado assim que o 1º passo (contacto) fica válido —
+  // reaproveitado para completar a mesma linha ao submeter o pedido.
+  const [leadId, setLeadId] = useState<number | null>(null);
 
   // Envio
   const [aEnviar, setAEnviar] = useState(false);
@@ -218,6 +222,7 @@ export default function Orcamento() {
       setPrivacy(!!d.privacy);
       setMarketing(!!d.marketing);
       setPlano(d.plano ?? null);
+      if (typeof d.leadId === "number") setLeadId(d.leadId);
       setStep(Math.min(d.step, TOTAL_STEPS));
       setFase("wizard");
       setRestaurado(true);
@@ -234,13 +239,13 @@ export default function Orcamento() {
     const draft: WizardDraft = {
       step, tipo, materiais, area, rooms, codigoPostal, localidade, morada, andar,
       elevador, prazo, dataPreferencial, condicao, ocupacao, nome, email, telefone,
-      privacy, marketing, plano,
+      privacy, marketing, plano, leadId,
     };
     try { sessionStorage.setItem(WIZARD_DRAFT_KEY, JSON.stringify(draft)); } catch { /* ignorado */ }
   }, [
     fase, step, tipo, materiais, area, rooms, codigoPostal, localidade, morada, andar,
     elevador, prazo, dataPreferencial, condicao, ocupacao, nome, email, telefone,
-    privacy, marketing, plano,
+    privacy, marketing, plano, leadId,
   ]);
 
   // "Recomeçar": descarta o rascunho e volta ao estado inicial do questionário.
@@ -253,6 +258,7 @@ export default function Orcamento() {
     setPrazo(""); setDataPreferencial(""); setCondicao(""); setOcupacao("");
     setNome(""); setEmail(""); setTelefone(""); setPrivacy(false); setMarketing(false);
     setPlano(null);
+    setLeadId(null);
     setFase("slider");
   }
 
@@ -264,21 +270,33 @@ export default function Orcamento() {
 
   function validar(n: number): boolean {
     let ok = true;
-    if (n === 4) ok = !!prazo;
-    else if (n === 5) ok = !!condicao;
-    else if (n === 6) ok = !!ocupacao;
-    else if (n === 8) {
+    if (n === 1) {
       const emailOk = email.trim() === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
       const telDigitos = telefone.replace(/\D/g, "");
       const telefoneOk = telDigitos.length >= 9 && telDigitos.length <= 15 && !/^(\d)\1+$/.test(telDigitos);
       ok = nome.trim().length >= 2 && telefoneOk && emailOk && privacy;
-    } else if (n === 9) ok = !!plano;
+    } else if (n === 5) ok = !!prazo;
+    else if (n === 6) ok = !!condicao;
+    else if (n === 7) ok = !!ocupacao;
+    else if (n === 9) ok = !!plano;
     setErroStep(ok ? null : n);
     return ok;
   }
 
   function seguinte() {
     if (!validar(step)) return;
+    if (step === 1) {
+      // Nome+telefone válidos: grava (ou atualiza) um "lead" no admin, mesmo
+      // que o cliente acabe por não terminar o questionário. Não bloqueia o
+      // avanço — corre em segundo plano.
+      registarLead(leadId, {
+        tipo, area, materiais, divisoes: rooms,
+        codigoPostal, localidade, morada, andar, elevador,
+        prazo, dataPreferencial, condicao, ocupacao,
+        nome, email, telefone,
+        consentPrivacidade: privacy, consentMarketing: marketing,
+      }).then((r) => { if (r.ok) setLeadId(r.id); }).catch(() => { /* ignorado — não bloqueia o questionário */ });
+    }
     setStep((s) => Math.min(s + 1, TOTAL_STEPS));
   }
   function anterior() {
@@ -331,6 +349,7 @@ export default function Orcamento() {
         numFotos: blobs.length,
         fotoTipos: blobs.map((b) => b.type),
         website,
+        leadId,
       });
       if (!res.ok) {
         setErroEnvio(res.erro);
@@ -502,9 +521,29 @@ export default function Orcamento() {
             <label>Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label>
           </div>
 
-          {/* STEP 1 — CONFIRMAÇÃO DE ÁREA */}
+          {/* STEP 1 — CONTACTO */}
           <div className={stepCls(1)}>
-            <p className="wiz-kicker">1. Confirmação</p>
+            <p className="wiz-kicker">1. Contacto</p>
+            <h3>Os seus dados</h3>
+            <div className="field"><label htmlFor="nome">Nome completo <span className="req">*</span></label><input id="nome" type="text" autoComplete="name" placeholder="O seu nome completo" value={nome} onChange={(e) => setNome(e.target.value)} /></div>
+            <div className="field"><label htmlFor="email">Email <span className="opt">(opcional)</span></label><input id="email" type="email" autoComplete="email" placeholder="o.seu@email.com" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+            <div className="field"><label htmlFor="tel">Telefone <span className="req">*</span></label><input id="tel" type="tel" autoComplete="tel" placeholder="+351 ___ ___ ___" value={telefone} onChange={(e) => setTelefone(e.target.value)} /></div>
+            <div className="consent-block">
+              <label className="consent-row">
+                <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} />
+                <span>Li e aceito a <a href="/privacidade" target="_blank">Política de Privacidade</a> e compreendo como os meus dados serão utilizados para gerir o meu pedido. <span className="req">*</span></span>
+              </label>
+              <label className="consent-row">
+                <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} />
+                <span>Aceito receber comunicações comerciais e novidades da Pintura360 (opcional).</span>
+              </label>
+            </div>
+            <p className="wiz-error">Por favor, preencha nome, telefone válido e aceite a Política de Privacidade.</p>
+          </div>
+
+          {/* STEP 2 — CONFIRMAÇÃO DE ÁREA */}
+          <div className={stepCls(2)}>
+            <p className="wiz-kicker">2. Confirmação</p>
             <h3>Área a pintar</h3>
             <div className="area-confirm-box">
               <div className="area-confirm-row"><span>Área indicada</span><strong>{area} m²</strong></div>
@@ -515,9 +554,9 @@ export default function Orcamento() {
             )}
           </div>
 
-          {/* STEP 2 — DIVISÕES */}
-          <div className={stepCls(2)}>
-            <p className="wiz-kicker">2. Divisões</p>
+          {/* STEP 3 — DIVISÕES */}
+          <div className={stepCls(3)}>
+            <p className="wiz-kicker">3. Divisões</p>
             <h3>Que divisões pretende pintar?</h3>
             <p className="wiz-sub">Inclua apenas as divisões que pretende pintar.</p>
             <p className="calc-disclaimer">Esta informação ajuda-nos a compreender melhor o trabalho e a preparar a validação do pedido.</p>
@@ -535,9 +574,9 @@ export default function Orcamento() {
             </div>
           </div>
 
-          {/* STEP 3 — LOCALIZAÇÃO */}
-          <div className={stepCls(3)}>
-            <p className="wiz-kicker">3. Localização</p>
+          {/* STEP 4 — LOCALIZAÇÃO */}
+          <div className={stepCls(4)}>
+            <p className="wiz-kicker">4. Localização</p>
             <h3>Onde é o projeto?</h3>
             <div className="field-row-2">
               <div className="field"><label htmlFor="cp">Código Postal</label><input id="cp" type="text" inputMode="numeric" placeholder="0000-000" maxLength={8} value={codigoPostal} onChange={(e) => setCodigoPostal(e.target.value)} /></div>
@@ -560,9 +599,9 @@ export default function Orcamento() {
             <p className="privacy-note">🔒 A sua morada é um dado pessoal e nunca é exibida publicamente — só é partilhada com o profissional quando o trabalho lhe for atribuído.</p>
           </div>
 
-          {/* STEP 4 — CALENDÁRIO */}
-          <div className={stepCls(4)}>
-            <p className="wiz-kicker">4. Calendário</p>
+          {/* STEP 5 — CALENDÁRIO */}
+          <div className={stepCls(5)}>
+            <p className="wiz-kicker">5. Calendário</p>
             <h3>Quando pretende realizar o serviço? <span className="req">*</span></h3>
             <div className="choice-grid">
               {PRAZOS.map((p) => (
@@ -575,13 +614,14 @@ export default function Orcamento() {
             <div className="field" style={{ marginTop: 20 }}>
               <label htmlFor="dataPref">Data preferencial (opcional)</label>
               <input id="dataPref" type="date" value={dataPreferencial} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setDataPreferencial(e.target.value)} />
+              <p className="privacy-note">📅 Esta é a data que prefere — ainda não é uma reserva confirmada. Vamos entrar em contacto para validar a disponibilidade antes de confirmar definitivamente.</p>
             </div>
             <p className="wiz-error">Por favor, selecione uma opção.</p>
           </div>
 
-          {/* STEP 5 — ESTADO DAS SUPERFÍCIES */}
-          <div className={stepCls(5)}>
-            <p className="wiz-kicker">5. Estado</p>
+          {/* STEP 6 — ESTADO DAS SUPERFÍCIES */}
+          <div className={stepCls(6)}>
+            <p className="wiz-kicker">6. Estado</p>
             <h3>Como estão as superfícies? <span className="req">*</span></h3>
             <div className="state-list">
               {CONDICOES.map((c) => (
@@ -598,9 +638,9 @@ export default function Orcamento() {
             <p className="wiz-error">Por favor, selecione o estado das superfícies.</p>
           </div>
 
-          {/* STEP 6 — OCUPAÇÃO */}
-          <div className={stepCls(6)}>
-            <p className="wiz-kicker">6. Ocupação</p>
+          {/* STEP 7 — OCUPAÇÃO */}
+          <div className={stepCls(7)}>
+            <p className="wiz-kicker">7. Ocupação</p>
             <h3>Como se encontra o imóvel? <span className="req">*</span></h3>
             <div className="state-list">
               {OCUPACOES.map((o) => (
@@ -613,9 +653,9 @@ export default function Orcamento() {
             <p className="wiz-error">Por favor, selecione uma opção.</p>
           </div>
 
-          {/* STEP 7 — FOTOGRAFIAS */}
-          <div className={stepCls(7)}>
-            <p className="wiz-kicker">7. Fotografias</p>
+          {/* STEP 8 — FOTOGRAFIAS */}
+          <div className={stepCls(8)}>
+            <p className="wiz-kicker">8. Fotografias</p>
             <h3>Ajude-nos a conhecer melhor o espaço</h3>
             <p className="wiz-sub">Idealmente: uma fotografia geral, outra perspetiva, e detalhes importantes. Pedimos pelo menos 3 fotografias.</p>
             <input ref={photoInput} type="file" accept="image/*" multiple style={{ display: "none" }} onChange={adicionarFotos} />
@@ -629,26 +669,6 @@ export default function Orcamento() {
               ))}
             </div>
             <p className="photo-note">{fotos.length} de {MIN_PHOTOS_RECOMMENDED} fotografias recomendadas adicionadas.</p>
-          </div>
-
-          {/* STEP 8 — CONTACTO */}
-          <div className={stepCls(8)}>
-            <p className="wiz-kicker">8. Contacto</p>
-            <h3>Os seus dados</h3>
-            <div className="field"><label htmlFor="nome">Nome completo <span className="req">*</span></label><input id="nome" type="text" autoComplete="name" placeholder="O seu nome completo" value={nome} onChange={(e) => setNome(e.target.value)} /></div>
-            <div className="field"><label htmlFor="email">Email <span className="opt">(opcional)</span></label><input id="email" type="email" autoComplete="email" placeholder="o.seu@email.com" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-            <div className="field"><label htmlFor="tel">Telefone <span className="req">*</span></label><input id="tel" type="tel" autoComplete="tel" placeholder="+351 ___ ___ ___" value={telefone} onChange={(e) => setTelefone(e.target.value)} /></div>
-            <div className="consent-block">
-              <label className="consent-row">
-                <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} />
-                <span>Li e aceito a <a href="/privacidade" target="_blank">Política de Privacidade</a> e compreendo como os meus dados serão utilizados para gerir o meu pedido. <span className="req">*</span></span>
-              </label>
-              <label className="consent-row">
-                <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} />
-                <span>Aceito receber comunicações comerciais e novidades da Pintura360 (opcional).</span>
-              </label>
-            </div>
-            <p className="wiz-error">Por favor, preencha nome, telefone válido e aceite a Política de Privacidade.</p>
           </div>
 
           {/* STEP 9 — PLANOS */}
@@ -671,10 +691,33 @@ export default function Orcamento() {
                     <div className="plan-price"><span>{preco}</span><span className="plan-price-suffix"> € · IVA incluído</span></div>
                     <ul className="plan-features">
                       {(p === "essencial"
-                        ? ["Proteção das áreas principais", "Acabamento uniforme, tinta standard", "2 demãos"]
+                        ? [
+                            "Proteção das áreas principais",
+                            "Tinta branca, acabamento standard",
+                            "2 demãos",
+                            "Início do trabalho em 48h",
+                            "Limpeza da área de trabalho no final",
+                          ]
                         : p === "recomendado"
-                          ? ["Proteção completa do espaço", "Correção de pequenas imperfeições", "Acabamento melhorado", "2 demãos"]
-                          : ["Proteção completa + reparações maiores", "Tinta de gama premium", "Acompanhamento por profissional sénior", "3 demãos"]
+                          ? [
+                              "Proteção completa do espaço — chão, mobília e superfícies",
+                              "Cor à escolha",
+                              "Correção de pequenas imperfeições",
+                              "Acabamento melhorado",
+                              "2 demãos",
+                              "Início do trabalho em 48h",
+                              "Limpeza da área de trabalho no final",
+                            ]
+                          : [
+                              "Proteção completa do espaço — chão, mobília e superfícies",
+                              "Cor à escolha",
+                              "Reparações maiores incluídas",
+                              "Tinta de gama premium",
+                              "Acompanhamento por profissional sénior",
+                              "3 demãos",
+                              "Início do trabalho em 48h",
+                              "Limpeza da área de trabalho no final",
+                            ]
                       ).map((f) => <li key={f}>{f}</li>)}
                     </ul>
                     <button type="button" className={`btn ${featured ? "btn-orange" : "btn-outline-navy"} plan-select-btn`}>
@@ -703,7 +746,7 @@ export default function Orcamento() {
             <div className="payment-info-box">
               <div className="calc-label">Como funciona o pagamento</div>
               <div className="payment-split">
-                <div className="payment-split-item"><strong>50%</strong><span>Na reserva da data (reembolsável até 48h antes)</span></div>
+                <div className="payment-split-item"><strong>50%</strong><span>Ao confirmar a reserva, após validarmos a disponibilidade (reembolsável até 48h antes)</span></div>
                 <div className="payment-split-item"><strong>50%</strong><span>Só depois de confirmar que está satisfeito</span></div>
               </div>
             </div>

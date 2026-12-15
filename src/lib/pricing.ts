@@ -16,19 +16,16 @@ export type Materiais = "pintura360" | "cliente";
 export const TIPOS: TipoServico[] = ["interior", "exterior", "comercial"];
 export const PLANOS: Plano[] = ["essencial", "recomendado", "premium"];
 
-export const MATERIALS_MARKUP = 0.3;
-
-// Exceções ao markup padrão de materiais, por combinação tipo+plano —
-// calibradas contra o custo real estimado de tinta (análise de dez/2026).
-// Exterior+Premium: o markup padrão de 30% ficava muito acima do custo real
-// de tinta de linha superior (CIN/Robbialac) com 3 demãos.
-const MATERIALS_MARKUP_OVERRIDES: Partial<Record<TipoServico, Partial<Record<Plano, number>>>> = {
-  exterior: { premium: 0.184 },
+// Custo real da tinta por m², já com o nº de demãos de cada plano incluído
+// (Essencial/Recomendado: 2 demãos · Premium: 3 demãos). Calibrado contra
+// preços reais de tinta — Intermat Plus, VinylRep Extra, Charme Acetinado
+// (análise de dez/2026). Somado ao preço base, não é uma percentagem: o
+// custo da tinta não varia com o tipo de serviço, só com a área e o plano.
+export const MATERIALS_COST_PER_M2: Record<Plano, number> = {
+  essencial: 1.06,
+  recomendado: 2.46,
+  premium: 6.59,
 };
-
-export function materialsMarkupFor(tipo: TipoServico, plano: Plano): number {
-  return MATERIALS_MARKUP_OVERRIDES[tipo]?.[plano] ?? MATERIALS_MARKUP;
-}
 
 export const MIN_BILLABLE_AREA = 10; // m² — área mínima faturável
 export const AREA_MIN = 10; // limites do slider
@@ -57,9 +54,8 @@ export function getBillableArea(area: number): number {
 export function calcPrice(tipo: TipoServico, area: number, plano: Plano, comMateriais: boolean): number {
   const billable = getBillableArea(area);
   const base = billable <= FLAT_TIER_MAX_AREA ? FLAT_TIER_PRICES[plano] : PRICING[tipo][plano] * billable;
-  const markup = materialsMarkupFor(tipo, plano);
-  const total = comMateriais ? base * (1 + markup) : base;
-  return Math.round(total);
+  const custoMateriais = comMateriais ? MATERIALS_COST_PER_M2[plano] * billable : 0;
+  return Math.round(base + custoMateriais);
 }
 
 export function calcDeposit(total: number): { agora: number; depois: number } {

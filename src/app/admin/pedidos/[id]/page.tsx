@@ -95,6 +95,9 @@ export default async function AdminPedido({ params }: { params: Promise<{ id: st
 
       <div className="adm-detail">
         <div>
+          {p.status === "lead" && (
+            <div className="adm-warning">📝 Este pedido ainda não foi finalizado pelo cliente — ficou a meio do questionário, mas já deixou nome e telefone. Vale a pena contactar para ajudar a terminar o pedido.</div>
+          )}
           {p.estado_superficie === "Humidade ou danos graves" && (
             <div className="adm-warning">⚠️ O cliente indicou <strong>humidade ou danos graves</strong> — é preciso avaliar no local antes de confirmar o valor.</div>
           )}
