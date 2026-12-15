@@ -25,6 +25,9 @@ export const metadata: Metadata = {
       },
     ],
   },
+  verification: {
+    google: "pjzbsm-DXJPn_1aOi4mmLat3lWfj_MYA0mMVi_Zrd04",
+  },
   twitter: {
     card: "summary_large_image",
     title: TITULO,
