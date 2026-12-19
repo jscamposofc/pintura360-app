@@ -131,6 +131,6 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 |---|---|---|---|---|---|
 | 1 | 2026-12-12 | Quantos m² vai pintar? | `carrosseis/medir-m2` | 7 | 2026-12-12 — https://www.instagram.com/p/Dg2_gfdoeMo/ |
 | 2 | 2026-12-13 | 5 erros que estragam uma pintura | `carrosseis/erros-antes-de-pintar` | 7 | 2026-12-14 — https://www.instagram.com/p/Dg8JFLklyuX/ |
-| 3 | 2026-12-15 | Mate, acetinado ou brilhante? | `carrosseis/acabamentos` | 7 | pendente (19/12 ~19h) |
+| 3 | 2026-12-15 | Mate, acetinado ou brilhante? | `carrosseis/acabamentos` | 7 | 2026-12-19 — https://www.instagram.com/p/DhJBFRinxIN/ |
 | 4 | 2026-12-19 | Quantas demãos são precisas? | `carrosseis/demaos` | 7 | pendente |
 | — | 2026-12-13 | Apresentação: Somos a Pintura360 (fixar no perfil) | `carrosseis/apresentacao` | 6 | 2026-12-13 — https://www.instagram.com/p/Dg5aky9mNrR/ |
