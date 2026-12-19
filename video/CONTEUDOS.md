@@ -116,7 +116,7 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 1. ✅ Quantos m² vai pintar? Como medir paredes e teto (`medir-m2`, 12/12)
 2. ✅ 5 erros a evitar antes de pintar a casa (`erros-antes-de-pintar`, 13/12)
 3. ✅ Mate, acetinado ou brilhante: que acabamento em cada divisão (`acabamentos`, 15/12)
-4. Quantas demãos de tinta são precisas (e quando são precisas mais)
+4. ✅ Quantas demãos de tinta são precisas (e quando são precisas mais) (`demaos`, 19/12)
 5. Humidade e bolor: porque é que a tinta descasca e como se resolve a causa
 6. Checklist: preparar a casa para o dia da pintura
 7. Primário: quando é preciso e para que serve
@@ -131,5 +131,6 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 |---|---|---|---|---|---|
 | 1 | 2026-12-12 | Quantos m² vai pintar? | `carrosseis/medir-m2` | 7 | 2026-12-12 — https://www.instagram.com/p/Dg2_gfdoeMo/ |
 | 2 | 2026-12-13 | 5 erros que estragam uma pintura | `carrosseis/erros-antes-de-pintar` | 7 | 2026-12-14 — https://www.instagram.com/p/Dg8JFLklyuX/ |
-| 3 | 2026-12-15 | Mate, acetinado ou brilhante? | `carrosseis/acabamentos` | 7 | pendente (16/12 ~19h) |
+| 3 | 2026-12-15 | Mate, acetinado ou brilhante? | `carrosseis/acabamentos` | 7 | pendente (19/12 ~19h) |
+| 4 | 2026-12-19 | Quantas demãos são precisas? | `carrosseis/demaos` | 7 | pendente |
 | — | 2026-12-13 | Apresentação: Somos a Pintura360 (fixar no perfil) | `carrosseis/apresentacao` | 6 | 2026-12-13 — https://www.instagram.com/p/Dg5aky9mNrR/ |
