@@ -1,7 +1,7 @@
 É pintor? Inscrever-se na Pintura360 custa 0 €. 🎨🧑‍🎨
 
 Na rede de parceiros Pintura360:
-💶 0 € para se inscrever, sem mensalidades para se inscrever
+💶 0 € para se inscrever, sem mensalidades
 👤 Cria a sua conta de profissional e preenche a inscrição (dados da empresa, zona e especialidades)
 ✅ Confirmamos os seus dados em até 48 h, antes de ativar o perfil
 📲 Quando houver um pedido na sua zona, entramos em contacto consigo
