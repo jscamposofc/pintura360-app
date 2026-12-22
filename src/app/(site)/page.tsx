@@ -26,6 +26,14 @@ const jsonLd = {
     "Serviço completo de pintura profissional na Grande Lisboa: preparação, proteção, pintura e limpeza final, com profissionais verificados e preço justo.",
   areaServed: "Lisboa",
   url: SITE_URL,
+  telephone: "+351928358968",
+  priceRange: "€150–€3000",
+  // Sem morada de propósito: o registo da conta é individual, e a morada
+  // pode ser residencial — só adicionar se o CEO confirmar que quer
+  // tornar essa morada pública e que é mesmo um local de atendimento.
+  // Sem aggregateRating/review de propósito: ainda não temos avaliações
+  // reais de clientes. Só se adiciona quando houver reviews verdadeiras —
+  // schema de avaliações falsas é penalizado pelo Google.
 };
 
 const Check = () => (
