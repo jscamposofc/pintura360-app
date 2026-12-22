@@ -60,7 +60,7 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 - [x] Interior ou exterior: porque é que o exterior custa mais
 - [x] Com ou sem tinta incluída: a diferença de 30 %
 - [x] Trabalhos pequenos: preço fixo até 20 m²
-- [ ] Os 3 planos: Essencial, Recomendado e Premium
+- [x] Os 3 planos: Essencial, Recomendado e Premium
 - [ ] Pedido de orçamento em 2 minutos (o formulário passo a passo)
 - [ ] Profissionais verificados: o que confirmamos (NIF, atividade, experiência)
 - [ ] Só partilhamos contactos depois de confirmar
@@ -89,7 +89,8 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 | 4 | 2026-12-08 | clientes | Reel, com voz | homem (Paulo Silva) | Interior ou exterior: porque é que o exterior custa mais | src/exterior-vs-interior | ~1 060 (voz, 2 variações)  publicado 2026-12-18 — https://www.instagram.com/reel/DhGcXaqvWup/ |
 | 5 | 2026-12-10 | clientes | Reel, sem voz | — | Com ou sem tinta incluída: a diferença de 30 % | src/tinta-incluida | 0  publicado 2026-12-20 — https://www.instagram.com/reel/DhLl0w1KD9B/ |
 | 6 | 2026-12-12 | profissionais | Reel, com voz | mulher (Clara) | Inscrição grátis e verificação em até 48 h | src/inscricao-gratis | ~430 (voz, 2 variações) |
-| 7 | 2026-12-14 | clientes | Reel, com voz | homem (Paulo Silva) | Trabalhos pequenos: preço fixo até 20 m² | src/preco-fixo | ~429 (voz, 2 variações) |
+| 7 | 2026-12-14 | clientes | Reel, com voz | homem (Paulo Silva) | Trabalhos pequenos: preço fixo até 20 m² | src/preco-fixo | ~429 (voz, 2 variações)  BLOQUEADO 22/12: preços com tinta mudaram no site (195 € → 171 €) |
+| 8 | 2026-12-22 | clientes | Reel, com voz | mulher (Clara) | Os 3 planos: Essencial, Recomendado e Premium | src/planos | ~272 (voz, 1 variação) |
 | — | 2026-12-13 | clientes | Reel educativo, com voz (pedido do utilizador) | homem (Paulo Silva) | Quem paga? Dono da obra ou pintor (material a material) | src/quem-paga-materiais | ~573 (voz, 2 variações)  publicado 2026-12-14 — https://www.instagram.com/reel/Dg7X8caO_EA/ |
 
 (Anúncio promovido de conversão, fora da contagem: 2026-12-11, voz Paulo, ~600 créditos — `src/anuncio-conversao`.)
