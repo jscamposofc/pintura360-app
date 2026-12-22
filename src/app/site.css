@@ -10,7 +10,7 @@
     --white: #FFFFFF;
     --ink: #12203B;
     --muted: #62708A;
-    --muted-dim: #94A0B8;
+    --muted-dim: #5C6882;
     --line: #E4E8F0;
     --line-navy: rgba(255,255,255,0.12);
     --line-strong: #DCE1EA;
@@ -552,7 +552,7 @@
   .footer-brand{ display:flex; align-items:center; gap:10px; margin-bottom:16px; }
   .footer-logo-img{ height:32px; width:auto; }
   .footer-desc{ font-size:13px; color:var(--muted); line-height:1.6; max-width:260px; }
-  .footer-col h4{ font-family:var(--ff-display); font-size:12px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--navy); margin-bottom:18px; }
+  .footer-col h3{ font-family:var(--ff-display); font-size:12px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--navy); margin-bottom:18px; }
   .footer-col ul li{ margin-bottom:11px; }
   .footer-col ul li a{ font-size:13.5px; color:var(--muted); transition:color .2s; }
   .footer-col ul li a:hover{ color:var(--navy); }

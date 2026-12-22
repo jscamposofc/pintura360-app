@@ -28,7 +28,7 @@ export default function CookieBanner() {
   }
 
   return (
-    <div className={`cookie-banner${visible ? " visible" : ""}`} role="dialog" aria-live="polite">
+    <div className={`cookie-banner${visible ? " visible" : ""}`} role="dialog" aria-live="polite" aria-label="Aviso de cookies">
       <p>
         Este site utiliza cookies essenciais ao seu funcionamento. Cookies opcionais (análise, marketing) só serão
         ativados com o seu consentimento explícito, quando existirem. <Link href="/cookies">Saber mais</Link>.
