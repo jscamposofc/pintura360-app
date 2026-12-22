@@ -60,7 +60,7 @@ export function distritoDe(localidade: string): string | null {
   return hit ? hit[1] : null;
 }
 
-export const WHATSAPP_NUMBER = "351928358968";
+export const WHATSAPP_NUMBER = "351928395988";
 // Versão formatada para mostrar ao utilizador (ex.: no rodapé) — deriva
 // sempre de WHATSAPP_NUMBER, para nunca ficar desatualizada se o número mudar.
 export const WHATSAPP_DISPLAY = `+${WHATSAPP_NUMBER.slice(0, 3)} ${WHATSAPP_NUMBER.slice(3, 6)} ${WHATSAPP_NUMBER.slice(6, 9)} ${WHATSAPP_NUMBER.slice(9)}`;

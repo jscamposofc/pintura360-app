@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Orcamento from "@/components/Orcamento";
 import VideoExplicativo from "@/components/VideoExplicativo";
+import { WHATSAPP_NUMBER } from "@/lib/opcoes";
 
 // Página inicial — layout do site original (pintura360.pt).
 
@@ -26,7 +27,7 @@ const jsonLd = {
     "Serviço completo de pintura profissional na Grande Lisboa: preparação, proteção, pintura e limpeza final, com profissionais verificados e preço justo.",
   areaServed: "Lisboa",
   url: SITE_URL,
-  telephone: "+351928358968",
+  telephone: `+${WHATSAPP_NUMBER}`,
   priceRange: "€150–€3000",
   // Sem morada de propósito: o registo da conta é individual, e a morada
   // pode ser residencial — só adicionar se o CEO confirmar que quer
