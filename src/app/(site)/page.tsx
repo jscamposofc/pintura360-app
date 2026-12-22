@@ -36,6 +36,45 @@ const jsonLd = {
   // schema de avaliações falsas é penalizado pelo Google.
 };
 
+// Perguntas frequentes reais sobre como o serviço funciona hoje — respostas
+// baseadas só no que já oferecemos (sem prazos ou números inventados).
+const FAQ = [
+  {
+    q: "Quanto custa pintar uma casa com a Pintura360?",
+    a: "Depende da área e do tipo de serviço (interior, exterior ou comercial). Use a calculadora no topo desta página: indica a área, as divisões e se quer que fornecemos a tinta, e recebe logo 3 propostas (Essencial, Recomendado e Premium) com o preço final, IVA incluído.",
+  },
+  {
+    q: "Preciso de fornecer a tinta ou a Pintura360 traz?",
+    a: "As duas opções estão disponíveis. Pode escolher que a Pintura360 forneça a tinta (incluída no preço) ou fornecer a sua própria — essa escolha é feita logo no início do pedido de orçamento.",
+  },
+  {
+    q: "Como funciona o pagamento?",
+    a: "Em duas partes: 50% na reserva da data (este sinal é reembolsável até 48h antes do início do trabalho) e os restantes 50% só depois de o trabalho estar concluído e você confirmar que está satisfeito.",
+  },
+  {
+    q: "Os profissionais são verificados?",
+    a: "Sim. Os parceiros candidatam-se e passam por um processo de aprovação da nossa equipa antes de poderem receber pedidos de clientes.",
+  },
+  {
+    q: "Posso cancelar depois de reservar a data?",
+    a: "Sim — o sinal é reembolsável até 48h antes da data marcada para o início do trabalho.",
+  },
+  {
+    q: "A Pintura360 cobre toda a área da Grande Lisboa?",
+    a: "Atribuímos o pedido a um profissional da sua zona entre os parceiros já aprovados. Peça o orçamento indicando a sua localidade e confirmamos a cobertura no primeiro contacto.",
+  },
+];
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQ.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+
 const Check = () => (
   <span className="check"><svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-8" /></svg></span>
 );
@@ -56,6 +95,10 @@ export default function Home() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
 
       {/* HERO */}
@@ -224,6 +267,24 @@ export default function Home() {
             <div className="icon"><svg viewBox="0 0 40 40"><rect x="5" y="8" width="30" height="24" rx="1" /><circle cx="14" cy="16" r="3" /><path d="M5 27l9-9 8 8 4-4 9 9" /></svg></div>
             <h3>Portfólio em preparação</h3>
             <p>Não apresentamos imagens de stock como se fossem projetos Pintura360. Assim que os primeiros projetos estiverem documentados, serão apresentados aqui.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq">
+        <div className="wrap">
+          <div className="section-head reveal">
+            <p className="section-eyebrow">Dúvidas Frequentes</p>
+            <h2>Perguntas que nos fazem muito.</h2>
+          </div>
+          <div className="faq-list reveal">
+            {FAQ.map((f) => (
+              <details key={f.q} className="faq-item">
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
