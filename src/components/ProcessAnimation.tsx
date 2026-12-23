@@ -2,7 +2,7 @@ const STAGES = [
   {
     key: "pedido",
     title: "Pedido",
-    desc: "Descreve o projeto em menos de 2 minutos.",
+    desc: "Descreve o projeto e recebe uma estimativa.",
     icon: (
       <path d="M8 4h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z M9 3h6v3H9z M9 10h6 M9 13h6 M9 16h3" />
     ),

@@ -84,7 +84,7 @@ export default async function AreaCliente({
         {pedidos.length === 0 ? (
           <div className="conta-vazio">
             <strong>Ainda não tem pedidos na sua conta.</strong>
-            <p>Peça um orçamento em 2 minutos — ou, se já fez um pedido antes de criar conta, associe-o abaixo.</p>
+            <p>Peça uma estimativa — ou, se já fez um pedido antes de criar conta, associe-o abaixo.</p>
             <Link href="/#orcamento" className="btn btn-orange">Pedir orçamento</Link>
           </div>
         ) : (

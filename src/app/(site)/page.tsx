@@ -9,26 +9,40 @@ import { WHATSAPP_NUMBER } from "@/lib/opcoes";
 export const metadata: Metadata = {
   title: "Pintura360 — Pintura Profissional na Grande Lisboa",
   description:
-    "Serviço completo de pintura na Grande Lisboa, da preparação à limpeza final. Profissionais experientes, prazos cumpridos e preço justo — peça o seu orçamento grátis.",
+    "A Pintura360 liga-o a profissionais de pintura verificados na Grande Lisboa, incluindo margem sul e Setúbal. Estimativa imediata, preço transparente e pagamento protegido — peça já a sua estimativa grátis.",
   alternates: { canonical: "/" },
 };
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://pintura360.pt";
 
-// Dados estruturados (schema.org) para a Pintura360 ser reconhecida como
-// uma empresa de pintura na Grande Lisboa. "areaServed" reflete só os
-// concelhos com profissionais aprovados de facto (hoje: Lisboa) — atualizar
-// aqui conforme novos concelhos ganharem cobertura real.
+// Concelhos cobertos (Área Metropolitana de Lisboa) — decisão fechada do
+// dono, 22/dez/2026. Usado no schema, na FAQ e na faixa "Onde trabalhamos".
+const CONCELHOS_COBERTURA = [
+  "Alcochete", "Almada", "Amadora", "Barreiro", "Cascais", "Lisboa", "Loures",
+  "Mafra", "Moita", "Montijo", "Odivelas", "Oeiras", "Palmela", "Seixal",
+  "Sesimbra", "Setúbal", "Sintra", "Vila Franca de Xira",
+];
+
+// Dados estruturados (schema.org). @type "Organization" (não "HousePainter"):
+// a Pintura360 é a plataforma, não a empresa que executa a pintura — ver
+// decisão fechada do dono, 22/dez/2026.
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "HousePainter",
+  "@type": "Organization",
   name: "Pintura360",
   description:
-    "Serviço completo de pintura profissional na Grande Lisboa: preparação, proteção, pintura e limpeza final, com profissionais verificados e preço justo.",
-  areaServed: "Lisboa",
+    "Plataforma que liga clientes a profissionais de pintura parceiros verificados na Grande Lisboa, incluindo margem sul e Setúbal — estimativa de preço, seleção de profissional, coordenação do projeto e pagamento protegido.",
+  areaServed: CONCELHOS_COBERTURA,
   url: SITE_URL,
   telephone: `+${WHATSAPP_NUMBER}`,
+  email: "geral@pintura360.pt",
   priceRange: "€150–€3000",
+  openingHoursSpecification: {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+    opens: "09:00",
+    closes: "18:00",
+  },
   // Sem morada de propósito: o registo da conta é individual, e a morada
   // pode ser residencial — só adicionar se o CEO confirmar que quer
   // tornar essa morada pública e que é mesmo um local de atendimento.
@@ -37,32 +51,48 @@ const jsonLd = {
   // schema de avaliações falsas é penalizado pelo Google.
 };
 
-// Perguntas frequentes reais sobre como o serviço funciona hoje — respostas
-// baseadas só no que já oferecemos (sem prazos ou números inventados).
+// Perguntas frequentes — respostas alinhadas com o modelo de plataforma
+// (briefing de correções de 22/dez/2026). Sem prazos ou números inventados.
 const FAQ = [
   {
-    q: "Quanto custa pintar uma casa com a Pintura360?",
-    a: "Depende da área e do tipo de serviço (interior, exterior ou comercial). Use a calculadora no topo desta página: indica a área, as divisões e se quer que fornecemos a tinta, e recebe logo 3 propostas (Essencial, Recomendado e Premium) com o preço final, IVA incluído.",
+    q: "O que é a Pintura360?",
+    a: "A Pintura360 é uma plataforma que liga clientes a profissionais de pintura parceiros verificados na Grande Lisboa. Tratamos da estimativa, da seleção do profissional, da coordenação e do acompanhamento do projeto; a execução é feita pelo profissional parceiro atribuído ao seu pedido.",
   },
   {
-    q: "Preciso de fornecer a tinta ou a Pintura360 traz?",
-    a: "As duas opções estão disponíveis. Pode escolher que a Pintura360 forneça a tinta (incluída no preço) ou fornecer a sua própria — essa escolha é feita logo no início do pedido de orçamento.",
+    q: "Quanto custa pintar com a Pintura360?",
+    a: "Depende da área e do tipo de serviço (interior, exterior ou comercial). Use a calculadora: indica a área, as divisões e se quer que a tinta seja fornecida, e recebe logo três estimativas (Essencial, Recomendado e Premium), com IVA incluído. São valores indicativos: o preço final é confirmado consigo, após validação do pedido, antes de qualquer reserva ou pagamento.",
+  },
+  {
+    q: "O preço da calculadora é o preço final?",
+    a: "Não. É uma estimativa fundamentada na informação que nos dá. Depois de validarmos o estado das superfícies e os detalhes do trabalho — por fotografias ou visita técnica — confirmamos o preço final consigo. Só avança para reserva se concordar com esse valor.",
+  },
+  {
+    q: "Preciso de fornecer a tinta ou o profissional traz?",
+    a: "As duas opções estão disponíveis. Pode escolher tinta fornecida no âmbito do serviço (incluída na estimativa) ou fornecer a sua própria tinta — a escolha é feita logo no início do pedido.",
   },
   {
     q: "Como funciona o pagamento?",
-    a: "Em duas partes: 50% na reserva da data (este sinal é reembolsável até 48h antes do início do trabalho) e os restantes 50% só depois de o trabalho estar concluído e você confirmar que está satisfeito.",
+    a: "Em duas partes: 50% na reserva da data, depois de confirmarmos disponibilidade e preço final (sinal reembolsável até 48h antes do início), e os restantes 50% só depois de o trabalho estar concluído e de confirmar que está satisfeito.",
+  },
+  {
+    q: "Quem emite a fatura?",
+    a: "A fatura do serviço de pintura é emitida pelo profissional parceiro que executa o trabalho. A Pintura360 acompanha o projeto e processa os pagamentos de forma protegida, mas não é a entidade faturante do serviço.",
+  },
+  {
+    q: "Quem dá garantia do trabalho?",
+    a: "A garantia da execução é prestada pelo profissional parceiro que realiza o trabalho, pelo prazo de 2 anos a contar da conclusão do serviço, nos termos indicados na proposta confirmada consigo antes da reserva. Se surgir algum problema, fale connosco: a Pintura360 acompanha a situação junto do profissional até ficar resolvida.",
   },
   {
     q: "Os profissionais são verificados?",
-    a: "Sim. Os parceiros candidatam-se e passam por um processo de aprovação da nossa equipa antes de poderem receber pedidos de clientes.",
+    a: "Sim. Os profissionais parceiros candidatam-se e passam por um processo de aprovação da Pintura360 antes de poderem receber pedidos de clientes.",
   },
   {
     q: "Posso cancelar depois de reservar a data?",
     a: "Sim — o sinal é reembolsável até 48h antes da data marcada para o início do trabalho.",
   },
   {
-    q: "A Pintura360 cobre toda a área da Grande Lisboa?",
-    a: "Atribuímos o pedido a um profissional da sua zona entre os parceiros já aprovados. Peça o orçamento indicando a sua localidade e confirmamos a cobertura no primeiro contacto.",
+    q: "A Pintura360 cobre toda a Grande Lisboa?",
+    a: `Sim, trabalhamos em toda a Grande Lisboa, incluindo a margem sul e Setúbal, com profissionais parceiros verificados: ${CONCELHOS_COBERTURA.join(", ")}. Indique a sua localidade no pedido e confirmamos a disponibilidade do profissional para a sua zona e datas no primeiro contacto, antes de qualquer compromisso.`,
   },
 ];
 
@@ -82,11 +112,11 @@ const Check = () => (
 
 const METODO = [
   { t: "Preparação", d: "Preparação das superfícies para um resultado perfeito.", p: "M14 4l6 6-9 9H5v-6l9-9z" },
-  { t: "Proteção", d: "Protegemos o que mais importa: seus móveis, chãos e detalhes.", p: "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z" },
+  { t: "Proteção", d: "Protegemos o que mais importa: os seus móveis, chãos e detalhes.", p: "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z" },
   { t: "Reparação", d: "Correção de imperfeições para acabamentos impecáveis.", p: "M3 21l4-1 11-11-3-3L4 17l-1 4z" },
   { t: "Pintura", d: "Pintura profissional com materiais de alta qualidade.", p: "M14 4l6 6-9 9H5v-6l9-9z" },
   { t: "Acabamento", d: "Detalhes que fazem toda a diferença no resultado final.", p: "M12 17.3l-6.2 3.6 1.6-7L2 9.2l7.1-.6L12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7z" },
-  { t: "Limpeza", d: "Deixamos tudo limpo e pronto para você desfrutar.", p: "M3 20h18M6 20V10l6-6 6 6v10" },
+  { t: "Limpeza", d: "O profissional deixa tudo limpo e pronto a desfrutar.", p: "M3 20h18M6 20V10l6-6 6 6v10" },
 ];
 
 export default function Home() {
@@ -108,19 +138,19 @@ export default function Home() {
           <div className="hero-text">
             <p className="hero-eyebrow">Pintura Profissional na Grande Lisboa</p>
             <h1>Pintamos.<br />Cuidamos.<br /><span className="accent">Cumprimos.</span></h1>
-            <p className="hero-sub">Serviço completo, do início à limpeza final, com qualidade, rapidez e preço justo.</p>
+            <p className="hero-sub">A Pintura360 liga-o a profissionais de pintura verificados na Grande Lisboa e acompanha o seu projeto do primeiro contacto à limpeza final — com estimativa imediata, preço transparente e pagamento protegido.</p>
             <div className="hero-trust">
               <div className="hero-trust-item">
                 <div className="icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z" /><path d="M9 12l2 2 4-4" /></svg></div>
-                <span>Profissionais Experientes</span>
+                <span>Profissionais verificados</span>
               </div>
               <div className="hero-trust-item">
                 <div className="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 3" /></svg></div>
-                <span>Cumprimos Prazos</span>
+                <span>Acompanhamento do início ao fim</span>
               </div>
               <div className="hero-trust-item">
                 <div className="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" /><path d="M12 13v0" /><path d="M8.5 12L6 21l6-3 6 3-2.5-9" /></svg></div>
-                <span>Preço Justo e Transparente</span>
+                <span>Estimativa clara, sem surpresas</span>
               </div>
             </div>
           </div>
@@ -136,7 +166,7 @@ export default function Home() {
             <Image
               className="hero-badge-img"
               src="/site/hero-badge.jpg"
-              alt="360° — Cuidado em cada detalhe. Do primeiro contacto à limpeza final, nós tratamos de tudo por si."
+              alt="360° — Cuidado em cada detalhe, do primeiro contacto à limpeza final."
               width={1449}
               height={545}
             />
@@ -150,7 +180,7 @@ export default function Home() {
           <div className="trust-cta-list">
             <div className="trust-cta-item">
               <div className="trust-cta-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 3" /></svg></div>
-              <div><strong>Orçamento pronto em minutos</strong><p>Preencha os dados do seu espaço e receba logo uma estimativa, sem esperar por ninguém.</p></div>
+              <div><strong>Estimativa em minutos</strong><p>Indique a área e o tipo de serviço e veja logo uma estimativa de preço, sem esperar por ninguém. O valor final é confirmado consigo antes da reserva.</p></div>
             </div>
             <div className="trust-cta-item">
               <div className="trust-cta-icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z" /></svg></div>
@@ -158,7 +188,7 @@ export default function Home() {
             </div>
             <div className="trust-cta-item">
               <div className="trust-cta-icon"><svg viewBox="0 0 24 24"><path d="M4 12h16M4 6h16M4 18h10" /></svg></div>
-              <div><strong>Consigo do início ao fim</strong><p>A nossa equipa acompanha o projeto em cada etapa, até à limpeza final.</p></div>
+              <div><strong>Consigo do início ao fim</strong><p>A Pintura360 seleciona o profissional parceiro, coordena o projeto em cada etapa e está disponível até à limpeza final.</p></div>
             </div>
           </div>
           <a href="#orcamento" className="btn btn-orange trust-cta-btn">Pedir o Meu Orçamento →</a>
@@ -290,25 +320,41 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ONDE TRABALHAMOS */}
+      <section id="onde-trabalhamos" className="coverage-band">
+        <div className="wrap reveal">
+          <p className="coverage-label">Onde trabalhamos</p>
+          <p className="coverage-list">{CONCELHOS_COBERTURA.join(" · ")}</p>
+        </div>
+      </section>
+
       {/* CTA FINAL */}
       <section className="cta-final">
         <div className="wrap">
           <div className="cta-final-inner reveal">
             <div style={{ borderLeft: "3px solid var(--orange)", paddingLeft: 22 }}>
               <h2>Pronto para transformar o seu espaço?</h2>
-              <p>Fale connosco e receba um orçamento gratuito e sem compromisso.</p>
+              <p>Peça uma estimativa gratuita e sem compromisso. Confirmamos o preço final consigo antes da reserva.</p>
             </div>
             <div className="cta-final-info">
               <div className="cta-final-item">
                 <div className="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M3 10h18M8 2v4M16 2v4" /></svg></div>
-                <span>Resposta rápida em até 24h</span>
+                <span>Resposta rápida, em até 24h</span>
               </div>
               <div className="cta-final-item">
-                <div className="icon"><svg viewBox="0 0 24 24" style={{ fill: "var(--orange)", stroke: "none" }}><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347" /></svg></div>
-                <span>Orçamento grátis pelo WhatsApp</span>
+                <div className="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" /><path d="M12 13v0" /><path d="M8.5 12L6 21l6-3 6 3-2.5-9" /></svg></div>
+                <span>Estimativa gratuita, sem compromisso</span>
               </div>
             </div>
-            <a href="#orcamento" className="btn btn-orange">Pedir Orçamento</a>
+            <div className="cta-final-actions">
+              <a href="#orcamento" className="btn btn-orange">Pedir estimativa</a>
+              <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="btn btn-outline-white">Falar no WhatsApp</a>
+            </div>
+            <p className="cta-final-contact">
+              Telefone: <a href={`tel:+${WHATSAPP_NUMBER}`}>+{WHATSAPP_NUMBER.slice(0, 3)} {WHATSAPP_NUMBER.slice(3, 6)} {WHATSAPP_NUMBER.slice(6, 9)} {WHATSAPP_NUMBER.slice(9)}</a>
+              {" · "}Email: <a href="mailto:geral@pintura360.pt">geral@pintura360.pt</a>
+              {" · "}Horário de atendimento: segunda a sexta, das 09h às 18h
+            </p>
           </div>
         </div>
       </section>

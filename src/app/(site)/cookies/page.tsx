@@ -10,7 +10,7 @@ export default function Cookies() {
     <section className="section-sm">
       <div className="container" style={{ maxWidth: 760 }}>
         <h1>Política de Cookies</h1>
-        <div className="alert alert-info">Modelo inicial — deve ser revisto por um jurista antes da publicação definitiva.</div>
+        <p className="muted">Última atualização: 23 de dezembro de 2026</p>
         <h2>O que são cookies</h2>
         <p>Pequenos ficheiros guardados no seu dispositivo que ajudam o site a funcionar corretamente.</p>
         <h2>Cookies utilizados neste site</h2>

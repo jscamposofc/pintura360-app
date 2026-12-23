@@ -10,11 +10,10 @@ export default function Privacidade() {
     <section className="section-sm">
       <div className="container" style={{ maxWidth: 760 }}>
         <h1>Política de Privacidade</h1>
-        <div className="alert alert-info">Modelo inicial — deve ser revisto por um jurista antes da publicação definitiva e completado com os dados da entidade responsável.</div>
-        <p className="muted">Última atualização: [DATA]</p>
+        <p className="muted">Última atualização: 23 de dezembro de 2026</p>
 
         <h2>1. Quem é o responsável</h2>
-        <p>[NOME DA EMPRESA], NIF [NIF], com sede em [MORADA] (&quot;Pintura360&quot;). Contacto: <a href="mailto:geral@pintura360.pt">geral@pintura360.pt</a>.</p>
+        <p>Pintura360, NIF 519224809. Contacto: <a href="mailto:geral@pintura360.pt">geral@pintura360.pt</a> · Telefone/WhatsApp: +351 928 395 988 · Horário de atendimento: segunda a sexta, das 09h às 18h.</p>
 
         <h2>2. Que dados recolhemos</h2>
         <p><strong>De clientes:</strong> nome, email, telefone, localização do projeto e detalhes do pedido de orçamento.</p>

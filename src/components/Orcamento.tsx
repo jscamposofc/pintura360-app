@@ -484,7 +484,6 @@ export default function Orcamento() {
                 tabIndex={0}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setQuickTier(p)}
               >
-                {p === "recomendado" && <div className="tier-badge">⭐ Mais Escolhido</div>}
                 <div className="tier-top">
                   <div className="tier-name">{p === "essencial" ? "🟢 Essencial" : p === "premium" ? "🟡 Premium" : "Recomendado"}</div>
                   <div className="tier-price">{calcPrice(tipo, area, p, comMateriais)}<span> €</span></div>
@@ -495,8 +494,8 @@ export default function Orcamento() {
               </div>
             ))}
             <div className="calc-cta">
-              <button type="button" className="btn btn-orange" style={{ width: "100%" }} onClick={startFullWizard}>Pedir Orçamento em 2 Minutos</button>
-              <p className="calc-note">Sem compromisso · Leva menos de 2 minutos</p>
+              <button type="button" className="btn btn-orange" style={{ width: "100%" }} onClick={startFullWizard}>Pedir confirmação do orçamento →</button>
+              <p className="calc-note">Sem compromisso · A estimativa leva menos de 2 minutos</p>
             </div>
           </div>
         </div>
@@ -684,7 +683,7 @@ export default function Orcamento() {
                 return (
                   <div key={p} className={`plan-card${featured ? " plan-featured" : ""}${plano === p ? " selected" : ""}`} onClick={() => { setPlano(p); setErroStep(null); }}>
                     {featured && <div className="plan-flag">A opção mais equilibrada</div>}
-                    <div className="plan-tag">{p === "essencial" ? "Essencial" : p === "recomendado" ? "⭐ Recomendado" : "Premium"}</div>
+                    <div className="plan-tag">{p === "essencial" ? "Essencial" : p === "recomendado" ? "Recomendado" : "Premium"}</div>
                     <p className="plan-tagline">
                       {p === "essencial" ? "Pintura funcional, cuidado essencial." : p === "recomendado" ? "Preparação cuidada, acabamento reforçado." : "Cuidado máximo, do início ao fim."}
                     </p>
@@ -733,6 +732,13 @@ export default function Orcamento() {
             </div>
             <p className="wiz-error">Por favor, escolha um plano.</p>
 
+            <p className="price-disclaimer">
+              Valores estimados, com IVA incluído. A estimativa baseia-se na área e nas opções indicadas e pode ser ajustada após validação do pedido (fotografias ou visita técnica). O preço final é sempre confirmado consigo antes da reserva da data — sem compromisso até lá.
+            </p>
+            <p className="price-disclaimer">
+              Os três planos diferem no nível de preparação, acabamento e materiais. O detalhe do que está incluído (preparação, reparações, demãos, tinta, limpeza) é confirmado na proposta final, antes da reserva.
+            </p>
+
             <div className="klarna-box">
               <span className="klarna-logo"><Image src="/site/klarna.png" alt="Klarna" className="klarna-logo-img" width={3222} height={1566} /></span>
               <div>
@@ -746,8 +752,8 @@ export default function Orcamento() {
             <div className="payment-info-box">
               <div className="calc-label">Como funciona o pagamento</div>
               <div className="payment-split">
-                <div className="payment-split-item"><strong>50%</strong><span>Ao confirmar a reserva, após validarmos a disponibilidade (reembolsável até 48h antes)</span></div>
-                <div className="payment-split-item"><strong>50%</strong><span>Só depois de confirmar que está satisfeito</span></div>
+                <div className="payment-split-item"><strong>50%</strong><span>Ao confirmar a reserva, depois de validarmos a disponibilidade e o preço final consigo (reembolsável até 48h antes do início)</span></div>
+                <div className="payment-split-item"><strong>50%</strong><span>Só depois de confirmar que está satisfeito com o resultado</span></div>
               </div>
             </div>
 
@@ -755,7 +761,7 @@ export default function Orcamento() {
               <div className="guarantee-icon">🛡️</div>
               <div>
                 <strong>Sem risco para si.</strong>
-                <p>Se algo não correr como esperado, resolvemos a situação ou substituímos o profissional — sem custo adicional para si.</p>
+                <p>Se algo não correr como esperado, a Pintura360 intervém para resolver a situação ou substituir o profissional — sem custo adicional para si.</p>
               </div>
             </div>
 
@@ -772,10 +778,10 @@ export default function Orcamento() {
             <div className="next-steps-timeline">
               <div className="calc-label">O que acontece depois</div>
               {[
-                ["Confirmação técnica", "Validamos consigo todos os detalhes do pedido."],
-                ["Reserva da data", "Escolhe o plano e garante a disponibilidade da equipa."],
-                ["Ligação com o profissional", "Apresentamos quem vai realizar o trabalho."],
-                ["Acompanhamento da obra", "Apoio disponível do início ao fim da execução."],
+                ["Confirmação do pedido", "Validamos consigo os detalhes, a cobertura na sua zona e o preço final."],
+                ["Reserva da data", "Escolhe o plano e garante a disponibilidade do profissional parceiro."],
+                ["Apresentação do profissional", "Dizemos-lhe quem vai realizar o trabalho."],
+                ["Acompanhamento", "A Pintura360 acompanha a execução do início ao fim."],
                 ["Pagamento final", "Só depois de confirmar que está satisfeito com o resultado."],
               ].map(([t, d], i) => (
                 <div className="timeline-row" key={t}><span className="timeline-num">{i + 1}</span><div><strong>{t}</strong><p>{d}</p></div></div>
@@ -790,7 +796,7 @@ export default function Orcamento() {
           <div className="wiz-nav">
             <button type="button" className="btn btn-outline-navy" onClick={anterior} disabled={aEnviar}>{step === 1 ? "← Voltar ao início" : "Anterior"}</button>
             {step < TOTAL_STEPS ? (
-              <button type="button" className="btn btn-orange" onClick={seguinte}>Próximo</button>
+              <button type="button" className="btn btn-orange" onClick={seguinte}>Seguinte</button>
             ) : (
               <button type="submit" className="btn btn-orange" id="wizBtnSubmit" disabled={aEnviar}>
                 {aEnviar ? <><span className="btn-spinner" aria-hidden="true" /> {estadoEnvio || "A enviar…"}</> : "Criar Pedido"}
@@ -852,7 +858,7 @@ export default function Orcamento() {
                   <div className="confirm-protected-check">✓ Depósito reembolsável até 48h antes</div>
                   <div className="confirm-protected-check">✓ Profissionais verificados</div>
                   <div className="confirm-protected-check">✓ Pagamento só é entregue ao profissional após conclusão</div>
-                  <div className="confirm-protected-check">✓ Acompanhamento da nossa equipa do início ao fim</div>
+                  <div className="confirm-protected-check">✓ Acompanhamento Pintura360 do início ao fim</div>
                 </div>
               </div>
 
