@@ -119,7 +119,7 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 3. ✅ Mate, acetinado ou brilhante: que acabamento em cada divisão (`acabamentos`, 15/12)
 4. ✅ Quantas demãos de tinta são precisas (e quando são precisas mais) (`demaos`, 19/12)
 5. ✅ Humidade e bolor: porque é que a tinta descasca e como se resolve a causa (`humidade-bolor`, 21/12)
-6. Checklist: preparar a casa para o dia da pintura
+6. ✅ Checklist: preparar a casa para o dia da pintura (`preparar-casa`, 23/12)
 7. Primário: quando é preciso e para que serve
 8. Pintar o exterior: a melhor altura do ano e o tempo certo
 9. Como escolher a cor: testar amostras com luz natural e artificial
@@ -135,4 +135,5 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 | 3 | 2026-12-15 | Mate, acetinado ou brilhante? | `carrosseis/acabamentos` | 7 | 2026-12-19 — https://www.instagram.com/p/DhJBFRinxIN/ |
 | 4 | 2026-12-19 | Quantas demãos são precisas? | `carrosseis/demaos` | 7 | 2026-12-21 — https://www.instagram.com/p/DhOKqFhmMxA/ |
 | 5 | 2026-12-21 | Bolor na parede? Trate a causa | `carrosseis/humidade-bolor` | 7 | pendente |
+| 6 | 2026-12-23 | Checklist: prepare a casa antes de pintar | `carrosseis/preparar-casa` | 8 | pendente |
 | — | 2026-12-13 | Apresentação: Somos a Pintura360 (fixar no perfil) | `carrosseis/apresentacao` | 6 | 2026-12-13 — https://www.instagram.com/p/Dg5aky9mNrR/ |
