@@ -7,3 +7,6 @@ create table if not exists public.integracoes (
 );
 
 alter table public.integracoes enable row level security;
+
+-- O projeto não dá privilégios por omissão a tabelas novas: o service role precisa deste grant.
+grant select, insert, update, delete on table public.integracoes to service_role;
