@@ -739,6 +739,30 @@ export default function Orcamento() {
               Os três planos diferem no nível de preparação, acabamento e materiais. O detalhe do que está incluído (preparação, reparações, demãos, tinta, limpeza) é confirmado na proposta final, antes da reserva.
             </p>
 
+            <div className="compare-table-wrap">
+              <table className="compare-table">
+                <thead>
+                  <tr>
+                    <th>O que está incluído</th>
+                    <th>Essencial</th>
+                    <th>Recomendado</th>
+                    <th>Premium</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Proteção do espaço</td><td>Áreas principais</td><td>Completa — chão, mobília e superfícies</td><td>Completa — chão, mobília e superfícies</td></tr>
+                  <tr><td>Cor</td><td>Branco</td><td>À escolha</td><td>À escolha</td></tr>
+                  <tr><td>Correção de imperfeições</td><td>—</td><td>Pequenas imperfeições</td><td>Reparações maiores incluídas</td></tr>
+                  <tr><td>Tinta</td><td>Acabamento standard</td><td>Acabamento melhorado</td><td>Gama premium</td></tr>
+                  <tr><td>Demãos</td><td>2</td><td>2</td><td>3</td></tr>
+                  <tr><td>Acompanhamento</td><td>—</td><td>—</td><td>Profissional sénior</td></tr>
+                  <tr><td>Início do trabalho</td><td>Até 48h</td><td>Até 48h</td><td>Até 48h</td></tr>
+                  <tr><td>Limpeza final</td><td>Incluída</td><td>Incluída</td><td>Incluída</td></tr>
+                  <tr><td>Garantia do profissional parceiro</td><td>2 anos</td><td>2 anos</td><td>2 anos</td></tr>
+                </tbody>
+              </table>
+            </div>
+
             <div className="klarna-box">
               <span className="klarna-logo"><Image src="/site/klarna.png" alt="Klarna" className="klarna-logo-img" width={3222} height={1566} /></span>
               <div>

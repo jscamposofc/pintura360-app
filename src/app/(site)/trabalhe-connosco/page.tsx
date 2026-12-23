@@ -1,5 +1,6 @@
 import Link from "next/link";
 import VideoExplicativo from "@/components/VideoExplicativo";
+import { COMISSAO_PARCEIRO } from "@/lib/admin-dados";
 
 export const metadata = {
   title: "Torne-se Parceiro — Pintura360",
@@ -19,8 +20,12 @@ export default function TrabalheConnosco() {
             <p className="muted">Sem concorrer por leads. Sem mensalidades para se inscrever. Cada pedido atribuído é um cliente que já confirmou o serviço.</p>
             <div className="hero-stats">
               <div className="hero-stat"><b>0€</b><span>Para se inscrever</span></div>
+              <div className="hero-stat"><b>{Math.round(COMISSAO_PARCEIRO * 100)}%</b><span>Do valor fica para si</span></div>
               <div className="hero-stat"><b>48h</b><span>Até à verificação</span></div>
             </div>
+            <p className="muted" style={{ fontSize: 12.5, marginTop: 10 }}>
+              Pagamento processado pela Pintura360 via Stripe — recebe a sua parte depois de o cliente confirmar o trabalho concluído.
+            </p>
           </div>
           <div className="grid" style={{ gap: 14 }}>
             <div className="step-card"><span className="step-num">1</span><h3>Crie conta e inscreva-se</h3><p className="muted">Dados da empresa, zona e especialidades.</p></div>
