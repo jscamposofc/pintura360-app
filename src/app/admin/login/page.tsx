@@ -30,8 +30,7 @@ export default async function AdminLogin({
             <label htmlFor="password">Palavra-passe</label>
             <input id="password" type="password" name="password" autoComplete="current-password" required />
           </div>
-          <Turnstile />
-          <button type="submit" className="btn btn-orange">Entrar</button>
+          <Turnstile className="btn btn-orange">Entrar</Turnstile>
         </form>
         <a href="/admin/setup" className="btn btn-outline-navy adm-forgot">Esqueci-me da palavra-passe</a>
         <p className="adm-login-foot">

@@ -99,8 +99,7 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<S
                 <input type="hidden" name="tipo" value={tipo} />
                 <div className="field"><label htmlFor="email">Email</label><input id="email" type="email" name="email" autoComplete="username" defaultValue={sp.email ?? ""} required autoFocus /></div>
                 <div className="field"><label htmlFor="password">Palavra-passe</label><input id="password" type="password" name="password" autoComplete="current-password" required /></div>
-                <Turnstile />
-                <button type="submit" className="btn btn-orange">Entrar</button>
+                <Turnstile className="btn btn-orange">Entrar</Turnstile>
                 <p className="conta-nota">
                   Ainda não tem conta? <Link href={link(tipo, "criar")}>Criar conta de {tipo}</Link>
                   <br />Esqueceu-se da palavra-passe? <Link href={link(tipo, "recuperar")}>Recuperar acesso</Link>
@@ -111,8 +110,7 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<S
                 <input type="hidden" name="tipo" value={tipo} />
                 <p className="conta-info">Indique o email da sua conta — enviamos um link para definir uma nova palavra-passe.</p>
                 <div className="field"><label htmlFor="email">Email</label><input id="email" type="email" name="email" autoComplete="username" required autoFocus /></div>
-                <Turnstile />
-                <button type="submit" className="btn btn-orange">Enviar link de recuperação</button>
+                <Turnstile className="btn btn-orange">Enviar link de recuperação</Turnstile>
                 <p className="conta-nota">
                   <Link href={link(tipo, "entrar")}>Voltar a entrar</Link>
                 </p>
@@ -147,8 +145,7 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<S
                     {tipo === "profissional" && <> e os <a href="/termos" target="_blank">Termos para Parceiros</a></>}.
                   </span>
                 </label>
-                <Turnstile />
-                <button type="submit" className="btn btn-orange">{tipo === "profissional" ? "Criar conta de profissional" : "Criar conta de cliente"}</button>
+                <Turnstile className="btn btn-orange">{tipo === "profissional" ? "Criar conta de profissional" : "Criar conta de cliente"}</Turnstile>
                 <p className="conta-nota">
                   {tipo === "profissional"
                     ? "Depois de criar a conta, preenche a inscrição da sua empresa. A nossa equipa verifica os dados antes de lhe atribuir trabalhos."

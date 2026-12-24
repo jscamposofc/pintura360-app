@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 // .trim() por segurança — um espaço ou quebra de linha invisível colado por
 // engano na variável de ambiente faz a Cloudflare rejeitar a chave com o
@@ -30,18 +30,25 @@ function carregarScript(): Promise<void> {
   });
 }
 
-// Widget de verificação anti-bot (Cloudflare Turnstile). Sem
-// NEXT_PUBLIC_TURNSTILE_SITE_KEY configurada, não renderiza nada — o
-// formulário continua a funcionar sem captcha (degradação segura, até as
-// chaves serem criadas).
-export default function Turnstile() {
+// Widget de verificação anti-bot (Cloudflare Turnstile) + botão de
+// submissão do formulário. O botão fica desativado até o código estar
+// pronto — sem isto, o preenchimento automático do browser (email/password
+// gravados) deixa tudo pronto a enviar antes da verificação em segundo
+// plano terminar, e o envio falha sempre que a pessoa clica logo a seguir.
+// Sem NEXT_PUBLIC_TURNSTILE_SITE_KEY configurada, não renderiza o widget e
+// o botão fica sempre ativo (degradação segura).
+export default function Turnstile({ children, className }: { children: React.ReactNode; className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
   const id = useId();
+  const [pronto, setPronto] = useState(!SITE_KEY);
 
   useEffect(() => {
     if (!SITE_KEY || !containerRef.current) return;
     let cancelado = false;
+    // Rede lenta ou uma extensão a bloquear o script não pode deixar o
+    // botão desativado para sempre.
+    const tempoLimite = setTimeout(() => setPronto(true), 5000);
 
     carregarScript()
       .then(() => {
@@ -50,18 +57,31 @@ export default function Turnstile() {
           sitekey: SITE_KEY,
           appearance: "interaction-only", // invisível, só aparece se a Cloudflare pedir um desafio
           "response-field-name": "cf-turnstile-response",
+          callback: () => setPronto(true),
+          "error-callback": () => setPronto(true),
+          "timeout-callback": () => setPronto(true),
         });
       })
-      .catch((err) => console.error("Turnstile:", err));
+      .catch((err) => {
+        console.error("Turnstile:", err);
+        setPronto(true);
+      });
 
     return () => {
       cancelado = true;
+      clearTimeout(tempoLimite);
       if (widgetIdRef.current && window.turnstile) {
         window.turnstile.remove(widgetIdRef.current);
       }
     };
   }, []);
 
-  if (!SITE_KEY) return null;
-  return <div ref={containerRef} id={`turnstile-${id}`} />;
+  return (
+    <>
+      {SITE_KEY && <div ref={containerRef} id={`turnstile-${id}`} />}
+      <button type="submit" className={className} disabled={!pronto}>
+        {children}
+      </button>
+    </>
+  );
 }
