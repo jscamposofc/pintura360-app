@@ -59,7 +59,7 @@ export default function EnrolamentoMFA({ aoConcluir }: { aoConcluir?: string }) 
         <h2>Ligar app autenticadora</h2>
         <p>Digitalize este código com a Google Authenticator, Microsoft Authenticator, Authy, ou semelhante.</p>
         <img
-          src={`data:image/svg+xml;utf-8,${encodeURIComponent(dados.qrCode)}`}
+          src={`data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(dados.qrCode)))}`}
           alt="Código QR para configurar o autenticador"
           width={200}
           height={200}
