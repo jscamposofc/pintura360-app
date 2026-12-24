@@ -58,8 +58,10 @@ export default function EnrolamentoMFA({ aoConcluir }: { aoConcluir?: string }) 
       <div className="adm-card adm-form">
         <h2>Ligar app autenticadora</h2>
         <p>Digitalize este código com a Google Authenticator, Microsoft Authenticator, Authy, ou semelhante.</p>
+        {/* data.totp.qr_code já vem como um data: URI completo e pronto a
+            usar — não precisa (nem deve levar) mais nenhum processamento. */}
         <img
-          src={`data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(dados.qrCode)))}`}
+          src={dados.qrCode}
           alt="Código QR para configurar o autenticador"
           width={200}
           height={200}
