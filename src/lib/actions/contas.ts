@@ -1,11 +1,19 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { createSessionClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { destinoDe, getSessao, soDigitos } from "@/lib/conta";
 import { enviarBoasVindas } from "@/lib/email";
+import { ehErroCaptcha, verificarTurnstile } from "@/lib/turnstile";
+import { registarTentativaFalhada } from "@/lib/actions/login-alertas";
+
+async function ipDoPedido(): Promise<string> {
+  return (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "desconhecido";
+}
 
 const txt = (v: FormDataEntryValue | null, max: number) => String(v ?? "").trim().slice(0, max);
 
@@ -30,11 +38,19 @@ export async function entrar(formData: FormData) {
   const tipo = txt(formData.get("tipo"), 20) === "profissional" ? "profissional" : "cliente";
   const email = txt(formData.get("email"), 120).toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const captchaToken = String(formData.get("cf-turnstile-response") ?? "");
+  const ip = await ipDoPedido();
 
   const supabase = await createSessionClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+    options: { captchaToken },
+  });
   if (error) {
     console.error("entrar", error.name, error.status, error.message);
+    after(() => registarTentativaFalhada({ email, ip }));
+    if (ehErroCaptcha(error)) voltar(tipo, "entrar", "captcha", `&email=${encodeURIComponent(email)}`);
     voltar(tipo, "entrar", error.status ? "credenciais" : "ligacao", `&email=${encodeURIComponent(email)}`);
   }
 
@@ -50,7 +66,15 @@ export async function criarConta(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   const ref = txt(formData.get("ref"), 20);
   const consent = formData.get("consent") === "1";
+  const captchaToken = String(formData.get("cf-turnstile-response") ?? "");
   if (formData.get("website")) voltar(tipo, "criar", "dados");
+
+  // auth.admin.createUser (chave service_role) nunca passa pela proteção de
+  // captcha do Supabase — por isso aqui é preciso verificar o token nós
+  // mesmos, antes de criar a conta.
+  if (!(await verificarTurnstile(captchaToken, await ipDoPedido()))) {
+    voltar(tipo, "criar", "captcha");
+  }
 
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   if (nome.length < 2 || !emailOk || soDigitos(telefone).length < 9 || !consent) voltar(tipo, "criar", "dados");
@@ -86,15 +110,22 @@ export async function criarConta(formData: FormData) {
 export async function pedirRecuperacaoPassword(formData: FormData) {
   const tipo = txt(formData.get("tipo"), 20) === "profissional" ? "profissional" : "cliente";
   const email = txt(formData.get("email"), 120).toLowerCase();
+  const captchaToken = String(formData.get("cf-turnstile-response") ?? "");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) voltar(tipo, "recuperar", "dados");
 
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const supabase = await createSessionClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${site}/entrar/redefinir`,
+    captchaToken,
   });
-  // Não reportamos se o email existe ou não (evita confirmar contas a terceiros).
-  if (error) console.error("pedirRecuperacaoPassword", error.name, error.status, error.message);
+  // Falha de captcha é visível (não tem a ver com o email existir ou não);
+  // qualquer outro erro fica silencioso, como já era (evita confirmar
+  // contas a terceiros).
+  if (error) {
+    console.error("pedirRecuperacaoPassword", error.name, error.status, error.message);
+    if (ehErroCaptcha(error)) voltar(tipo, "recuperar", "captcha");
+  }
 
   redirect(`/entrar?tipo=${tipo}&modo=recuperado`);
 }

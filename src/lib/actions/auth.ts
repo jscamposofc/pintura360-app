@@ -2,9 +2,12 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { createSessionClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getMembro, primeiraPagina } from "@/lib/membro";
+import { ehErroCaptcha } from "@/lib/turnstile";
+import { registarTentativaFalhada } from "@/lib/actions/login-alertas";
 
 // Limite de tentativas para /admin/setup: no máx. 5 tentativas erradas de
 // token por IP a cada 15 minutos. Ver criarContaAdmin() mais abaixo.
@@ -14,11 +17,19 @@ const MAX_TENTATIVAS = 5;
 export async function loginAdmin(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const captchaToken = String(formData.get("cf-turnstile-response") ?? "");
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "desconhecido";
 
   const supabase = await createSessionClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+    options: { captchaToken },
+  });
   if (error) {
     console.error("loginAdmin", error.name, error.status, error.message);
+    after(() => registarTentativaFalhada({ email, ip }));
+    if (ehErroCaptcha(error)) redirect("/admin/login?erro=captcha");
     redirect(error.status ? "/admin/login?erro=1" : "/admin/login?erro=ligacao");
   }
 

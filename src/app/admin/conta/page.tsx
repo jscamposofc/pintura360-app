@@ -1,6 +1,9 @@
 import { exigirMembro } from "@/lib/membro";
 import { alterarMinhaPalavraPasse } from "@/lib/actions/auth";
 import { PERMISSOES } from "@/lib/equipa";
+import { createSessionClient } from "@/lib/supabase/server";
+import EnrolamentoMFA from "@/components/admin/EnrolamentoMFA";
+import RemoverFatorMFA from "@/components/admin/RemoverFatorMFA";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +16,9 @@ const ERROS: Record<string, string> = {
 export default async function MinhaConta({ searchParams }: { searchParams: Promise<{ erro?: string; ok?: string }> }) {
   const sp = await searchParams;
   const m = await exigirMembro();
+  const supabase = await createSessionClient();
+  const { data: factors } = await supabase.auth.mfa.listFactors();
+  const fatorAtivo = factors?.totp?.find((f) => f.status === "verified") ?? null;
   return (
     <>
       <div className="adm-head">
@@ -40,6 +46,16 @@ export default async function MinhaConta({ searchParams }: { searchParams: Promi
           <input id="confirmar" name="confirmar" type="password" minLength={10} autoComplete="new-password" required />
           <button type="submit" className="btn btn-orange">Guardar</button>
         </form>
+
+        {fatorAtivo ? (
+          <div className="adm-card adm-form">
+            <h2>Autenticação de dois fatores</h2>
+            <p className="adm-flash">Ativa — {fatorAtivo.friendly_name || "Autenticador"}.</p>
+            <RemoverFatorMFA factorId={fatorAtivo.id} />
+          </div>
+        ) : (
+          <EnrolamentoMFA />
+        )}
       </div>
     </>
   );

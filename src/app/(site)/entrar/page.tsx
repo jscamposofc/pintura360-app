@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { criarConta, entrar, pedirRecuperacaoPassword } from "@/lib/actions/contas";
 import { destinoDe, getSessao } from "@/lib/conta";
+import Turnstile from "@/components/Turnstile";
 
 export const metadata = {
   title: "Entrar ou criar conta — Pintura360",
@@ -19,6 +20,7 @@ const ERROS: Record<string, string> = {
   existe: "Já existe uma conta com este email. Entre com a sua palavra-passe.",
   falha: "Não foi possível criar a conta. Tente novamente dentro de instantes.",
   ligacao: "Não foi possível contactar o servidor de contas. Tente novamente dentro de instantes.",
+  captcha: "Verificação de segurança falhou. Tente novamente.",
 };
 
 const TEXTOS = {
@@ -97,6 +99,7 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<S
                 <input type="hidden" name="tipo" value={tipo} />
                 <div className="field"><label htmlFor="email">Email</label><input id="email" type="email" name="email" autoComplete="username" defaultValue={sp.email ?? ""} required autoFocus /></div>
                 <div className="field"><label htmlFor="password">Palavra-passe</label><input id="password" type="password" name="password" autoComplete="current-password" required /></div>
+                <Turnstile />
                 <button type="submit" className="btn btn-orange">Entrar</button>
                 <p className="conta-nota">
                   Ainda não tem conta? <Link href={link(tipo, "criar")}>Criar conta de {tipo}</Link>
@@ -108,6 +111,7 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<S
                 <input type="hidden" name="tipo" value={tipo} />
                 <p className="conta-info">Indique o email da sua conta — enviamos um link para definir uma nova palavra-passe.</p>
                 <div className="field"><label htmlFor="email">Email</label><input id="email" type="email" name="email" autoComplete="username" required autoFocus /></div>
+                <Turnstile />
                 <button type="submit" className="btn btn-orange">Enviar link de recuperação</button>
                 <p className="conta-nota">
                   <Link href={link(tipo, "entrar")}>Voltar a entrar</Link>
@@ -143,6 +147,7 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<S
                     {tipo === "profissional" && <> e os <a href="/termos" target="_blank">Termos para Parceiros</a></>}.
                   </span>
                 </label>
+                <Turnstile />
                 <button type="submit" className="btn btn-orange">{tipo === "profissional" ? "Criar conta de profissional" : "Criar conta de cliente"}</button>
                 <p className="conta-nota">
                   {tipo === "profissional"

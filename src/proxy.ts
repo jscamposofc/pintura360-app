@@ -24,13 +24,17 @@ function construirCSP(nonce: string): string {
   const scriptDev = process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'";
   return [
     `default-src 'self'`,
-    `script-src 'self' 'nonce-${nonce}'${scriptDev} https://www.googletagmanager.com`,
+    // https://challenges.cloudflare.com: script do widget Turnstile (captcha
+    // do login/registo).
+    `script-src 'self' 'nonce-${nonce}'${scriptDev} https://www.googletagmanager.com https://challenges.cloudflare.com`,
     `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`,
     `font-src 'self' https://fonts.gstatic.com`,
     `img-src 'self' data: ${SUPABASE_URL}`,
     // GA4 envia dados por subdomínios regionais (ex.: region1.google-analytics.com)
     // consoante a localização do visitante — por isso o domínio com asterisco.
     `connect-src 'self' ${SUPABASE_URL} https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com`,
+    // O desafio do Turnstile corre dentro de um iframe da Cloudflare.
+    `frame-src https://challenges.cloudflare.com`,
     `frame-ancestors 'self'`,
     `base-uri 'self'`,
     `form-action 'self'`,
@@ -95,6 +99,23 @@ export async function proxy(request: NextRequest) {
     const redirect = NextResponse.redirect(url);
     redirect.headers.set("Content-Security-Policy", csp);
     return redirect;
+  }
+
+  // 2FA obrigatório no painel: toda a área /admin (exceto login/setup e as
+  // próprias páginas de MFA, para não criar um ciclo de redirecionamentos)
+  // exige sessão AAL2. getAuthenticatorAssuranceLevel() lê isto dos claims
+  // da própria sessão (sem pedido à rede) — currentLevel/nextLevel diferentes
+  // decidem se falta registar um fator (nextLevel nunca sobe de aal1) ou só
+  // verificar um código (já tem fator, falta subir a aal2 nesta sessão).
+  if (isAdminArea && user && !request.nextUrl.pathname.startsWith("/admin/mfa/")) {
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal && aal.currentLevel !== "aal2") {
+      const url = request.nextUrl.clone();
+      url.pathname = aal.nextLevel === "aal2" ? "/admin/mfa/verificar" : "/admin/mfa/configurar";
+      const redirect = NextResponse.redirect(url);
+      redirect.headers.set("Content-Security-Policy", csp);
+      return redirect;
+    }
   }
 
   // Áreas de cliente e de parceiro: exigem sessão iniciada.

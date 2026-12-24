@@ -154,3 +154,27 @@ export async function notificarRestantePendente(
     contexto: `restante pendente (cliente ${cliente.email})`,
   });
 }
+
+// Aviso à equipa quando há tentativas de login falhadas repetidas para o
+// mesmo email ou o mesmo IP. Nunca inclui a palavra-passe tentada, nem
+// links de ação (só informação, para investigação manual).
+export async function alertarLoginsFalhados(p: {
+  email: string; ip: string; tentativas: number; janelaMinutos: number; contaAdmin: boolean;
+}) {
+  const adminEmail = process.env.ADMIN_EMAIL;
+  if (!adminEmail) return;
+  const corpo = `
+    <p>Foram detetadas tentativas de login falhadas repetidas.</p>
+    <p>
+      <strong>Conta visada:</strong> ${escapeHtml(p.email)}${p.contaAdmin ? " (conta de administração)" : ""}<br>
+      <strong>IP:</strong> ${escapeHtml(p.ip)}<br>
+      <strong>Tentativas:</strong> ${p.tentativas} em ${p.janelaMinutos} minutos
+    </p>`;
+  await enviar({
+    to: adminEmail,
+    assunto: "Pintura360 — tentativas de login falhadas repetidas",
+    titulo: "Tentativas de login falhadas",
+    corpoHtml: corpo,
+    contexto: `alerta login falhado (${p.email})`,
+  });
+}
