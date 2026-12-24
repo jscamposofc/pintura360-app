@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { GoogleTagManager } from "@next/third-parties/google";
 import "./globals.css";
 import "./site.css";
@@ -35,7 +36,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Nonce gerado por pedido no middleware (src/middleware.ts) — autoriza só
+  // este script de arranque do GTM na Content-Security-Policy, em vez de
+  // abrir script-src com 'unsafe-inline'.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
     <html lang="pt-PT">
       <head>
@@ -49,7 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         {children}
-        <GoogleTagManager gtmId="GTM-M6BD5VNB" />
+        <GoogleTagManager gtmId="GTM-M6BD5VNB" nonce={nonce} />
       </body>
     </html>
   );

@@ -2,8 +2,52 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
+// Content-Security-Policy — só os domínios que o site realmente usa:
+//   script-src:  o próprio site + Google Tag Manager/Analytics (via nonce,
+//                em vez de 'unsafe-inline', para o script de arranque que o
+//                componente <GoogleTagManager> injeta).
+//   style-src:   'unsafe-inline' é necessário — o site usa muitos
+//                style={{...}} do React, que compilam para atributos style=
+//                inline; não há forma de os assinar com nonce sem reescrever
+//                todo o CSS do projeto. Risco aceite (CSS não executa JS).
+//   img-src:     o próprio site + Supabase Storage (fotografias dos pedidos,
+//                servidas por URLs assinadas).
+//   connect-src: o próprio site + Supabase (upload direto do browser) +
+//                domínios do Google Analytics/Tag Manager.
+// O checkout da Stripe/Klarna não precisa de domínio nenhum aqui: o
+// pagamento é feito por redirecionamento de página inteira para
+// checkout.stripe.com, nunca embutido nem chamado via fetch do browser.
+function construirCSP(nonce: string): string {
+  // 'unsafe-eval' só fora de produção: o modo de desenvolvimento do Next
+  // (HMR, reconstrução de call-stacks) usa eval() para depuração; em
+  // produção o React nunca usa eval() e este bloco não entra na CSP.
+  const scriptDev = process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'";
+  return [
+    `default-src 'self'`,
+    `script-src 'self' 'nonce-${nonce}'${scriptDev} https://www.googletagmanager.com`,
+    `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`,
+    `font-src 'self' https://fonts.gstatic.com`,
+    `img-src 'self' data: ${SUPABASE_URL}`,
+    // GA4 envia dados por subdomínios regionais (ex.: region1.google-analytics.com)
+    // consoante a localização do visitante — por isso o domínio com asterisco.
+    `connect-src 'self' ${SUPABASE_URL} https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com`,
+    `frame-ancestors 'self'`,
+    `base-uri 'self'`,
+    `form-action 'self'`,
+    `object-src 'none'`,
+  ].join("; ");
+}
+
 export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  // Nonce por pedido para a CSP acima — gerado uma vez por pedido e
+  // propagado tanto nos cabeçalhos do pedido (para o layout o ler via
+  // headers() e passá-lo ao GoogleTagManager) como na própria CSP da resposta.
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const csp = construirCSP(nonce);
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
+
+  let response = NextResponse.next({ request: { headers: requestHeaders } });
 
   const supabase = createServerClient(
     SUPABASE_URL,
@@ -15,7 +59,7 @@ export async function proxy(request: NextRequest) {
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
+          response = NextResponse.next({ request: { headers: requestHeaders } });
           cookiesToSet.forEach(({ name, value, options }) =>
             response.cookies.set(name, value, options)
           );
@@ -36,7 +80,9 @@ export async function proxy(request: NextRequest) {
   if (isAdminArea && !user) {
     const url = request.nextUrl.clone();
     url.pathname = "/admin/login";
-    return NextResponse.redirect(url);
+    const redirect = NextResponse.redirect(url);
+    redirect.headers.set("Content-Security-Policy", csp);
+    return redirect;
   }
 
   // Áreas de cliente e de parceiro: exigem sessão iniciada.
@@ -46,12 +92,15 @@ export async function proxy(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/entrar";
     url.search = `?tipo=${areaConta}`;
-    return NextResponse.redirect(url);
+    const redirect = NextResponse.redirect(url);
+    redirect.headers.set("Content-Security-Policy", csp);
+    return redirect;
   }
 
+  response.headers.set("Content-Security-Policy", csp);
   return response;
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/cliente/:path*", "/parceiro/:path*", "/entrar"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png).*)"],
 };

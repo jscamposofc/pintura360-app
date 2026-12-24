@@ -32,7 +32,8 @@ export async function POST(request: NextRequest) {
     const publishId = await enviarRascunho(await r.arrayBuffer());
     return NextResponse.json({ ok: true, publish_id: publishId });
   } catch (e) {
-    return NextResponse.json({ erro: e instanceof Error ? e.message : String(e) }, { status: 502 });
+    console.error("tiktok/rascunho POST: falha ao enviar", e);
+    return NextResponse.json({ erro: "Não foi possível enviar o vídeo." }, { status: 502 });
   }
 }
 
@@ -44,6 +45,7 @@ export async function GET(request: NextRequest) {
   try {
     return NextResponse.json(await estadoEnvio(id));
   } catch (e) {
-    return NextResponse.json({ erro: e instanceof Error ? e.message : String(e) }, { status: 502 });
+    console.error("tiktok/rascunho GET: falha ao consultar estado", e);
+    return NextResponse.json({ erro: "Não foi possível consultar o estado do envio." }, { status: 502 });
   }
 }
