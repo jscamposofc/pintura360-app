@@ -22,6 +22,14 @@ export async function iniciarEnrolamentoMFA(): Promise<EnrolamentoMFA> {
     return { ok: false, erro: "Já tem um autenticador ativo. Remova-o primeiro para registar outro." };
   }
 
+  // Limpa tentativas de registo anteriores nunca confirmadas (ex.: a pessoa
+  // começou o registo, não chegou a validar o código, e tenta de novo) —
+  // senão o enroll() seguinte falha por já existir um fator com este nome.
+  const pendentes = factors?.all?.filter((f) => f.factor_type === "totp" && f.status === "unverified") ?? [];
+  for (const f of pendentes) {
+    await supabase.auth.mfa.unenroll({ factorId: f.id });
+  }
+
   const { data, error } = await supabase.auth.mfa.enroll({
     factorType: "totp",
     friendlyName: "Autenticador",
