@@ -17,9 +17,9 @@ const nextConfig: NextConfig = {
       { source: "/privacidade.html", destination: "/privacidade", permanent: true },
       { source: "/cookies.html", destination: "/cookies", permanent: true },
       { source: "/termos.html", destination: "/termos", permanent: true },
-      // Página de listagem pública de profissionais do site antigo — não
-      // existe equivalente direto no site atual, por isso vai para a home.
-      { source: "/profissionais.html", destination: "/", permanent: true },
+      // "/profissionais.html" (listagem pública de profissionais) não tem
+      // equivalente no site atual — fica fora daqui de propósito; devolve
+      // 410 Gone em vez de redirecionar (ver src/proxy.ts).
     ];
   },
   async headers() {

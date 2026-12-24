@@ -47,6 +47,18 @@ export async function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
 
+  // "/profissionais.html" era a listagem pública de profissionais do site
+  // antigo; não existe equivalente no site atual (hoje é a Pintura360 que
+  // atribui o profissional ao pedido). 410 Gone diz ao Google que foi
+  // removida de propósito, para sair do índice mais depressa do que um 404
+  // normal (que o Google trata como possivelmente temporário).
+  if (request.nextUrl.pathname === "/profissionais.html") {
+    return new NextResponse("Esta página foi removida.", {
+      status: 410,
+      headers: { "Content-Security-Policy": csp, "Content-Type": "text/plain; charset=utf-8" },
+    });
+  }
+
   let response = NextResponse.next({ request: { headers: requestHeaders } });
 
   const supabase = createServerClient(
