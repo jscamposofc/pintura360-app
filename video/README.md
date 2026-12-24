@@ -41,3 +41,4 @@ ffmpeg -y -i out/<tema>-silent.mp4 -i src/<tema>/voz.mp3 -i assets/music.mp3 -i 
 | Os 3 planos: Essencial, Recomendado e Premium | Reel, voz Clara (clientes) | `out/pintura360-planos.mp4` |
 | Anúncio de conversão (promovido, fora da rotação) | Reel, voz Paulo | `out/pintura360-anuncio-conversao.mp4` |
 | Como medir os m² de uma divisão (teste, fora da rotação) | whiteboard, voz Clara | `out/pintura360-whiteboard-medir-m2.mp4` |
+| Como recebe um pedido (área de parceiro) | Reel, voz Paulo (recrutamento) | `out/pintura360-como-recebe-pedido.mp4` |
