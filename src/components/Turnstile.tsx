@@ -2,7 +2,10 @@
 
 import { useEffect, useId, useRef } from "react";
 
-const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+// .trim() por segurança — um espaço ou quebra de linha invisível colado por
+// engano na variável de ambiente faz a Cloudflare rejeitar a chave com o
+// erro 400020 ("Invalid sitekey"), mesmo que pareça igual a olho nu.
+const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js";
 
 declare global {
@@ -38,6 +41,9 @@ export default function Turnstile() {
 
   useEffect(() => {
     if (!SITE_KEY || !containerRef.current) return;
+    // TEMPORÁRIO (diagnóstico do erro 400020) — a site key é pública, não há
+    // problema em aparecer na consola. Remover depois de confirmado.
+    console.log("Turnstile site key em uso:", JSON.stringify(SITE_KEY), "comprimento:", SITE_KEY.length);
     let cancelado = false;
 
     carregarScript()
