@@ -90,7 +90,7 @@ Gancho na 1.ª linha · 3–4 pontos com emojis · "Guarde este vídeo…" · "�
 | 5 | 2026-12-10 | clientes | Reel, sem voz | — | Com ou sem tinta incluída: a diferença de 30 % | src/tinta-incluida | 0  publicado 2026-12-20 — https://www.instagram.com/reel/DhLl0w1KD9B/ |
 | 6 | 2026-12-12 | profissionais | Reel, com voz | mulher (Clara) | Inscrição grátis e verificação em até 48 h | src/inscricao-gratis | ~430 (voz, 2 variações)  publicado 2026-12-22 — https://www.instagram.com/reel/DhQvZTSC5YI/ |
 | 7 | 2026-12-14 | clientes | Reel, com voz | homem (Paulo Silva) | Trabalhos pequenos: preço fixo até 20 m² | src/preco-fixo | ~429 (voz, 2 variações)  BLOQUEADO 22/12: preços com tinta mudaram no site (195 € → 171 €) |
-| 8 | 2026-12-22 | clientes | Reel, com voz | mulher (Clara) | Os 3 planos: Essencial, Recomendado e Premium | src/planos | ~272 (voz, 1 variação) |
+| 8 | 2026-12-22 | clientes | Reel, com voz | mulher (Clara) | Os 3 planos: Essencial, Recomendado e Premium | src/planos | ~272 (voz, 1 variação)  publicado 2026-12-24 — https://www.instagram.com/reel/DhV5DRyiBkY/ |
 | 9 | 2026-12-24 | profissionais | Reel, com voz | homem (Paulo Silva) | Como recebe um pedido na área de parceiro | src/como-recebe-pedido | ~237 (voz, 1 variação) |
 | — | 2026-12-13 | clientes | Reel educativo, com voz (pedido do utilizador) | homem (Paulo Silva) | Quem paga? Dono da obra ou pintor (material a material) | src/quem-paga-materiais | ~573 (voz, 2 variações)  publicado 2026-12-14 — https://www.instagram.com/reel/Dg7X8caO_EA/ |
 
